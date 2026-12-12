@@ -57,3 +57,11 @@ The third and last is the home size vs the sale price, which should be a scatter
 - **Agent produced:** Copilot updated the existing table to add a search bar. This would allow users to type in specific locations and have only city names that corresponded with what they typed appear on the table. This also added key stats for each city - sales count, median price, average bed/bath.
 - **Checked or changed:** Nothing was changed for this one.
 ```
+
+```markdown
+## 2026-12-12: Implementing Q1 and Global Data Rules
+
+- **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first so you follow all project rules and match the existing site setup. We are updating this Part 1 site to meet the Part 2 requirements, starting with Question 1 (Q1) and the global data rules. Please implement the following: 1. Global Data Rules (Strict Enforcement): Load `data/college_town_home_sales.csv` (35,442 rows). Never deduplicate by street address (`listing_id` is the unique key). Define Valid Price Scope as sales where `sale_price` is between $10,000 and $5,000,000, inclusive (this should leave 35,371 valid rows). Define City as `city` and `state` combined and Campus Area as `university`. Ensure Q1 through Q6 always compute from the full dataset under these rules and are NOT altered by any interactive page filters. 2. Build Section Q1 (Highest Median Sale Price by City) with a written answer, sorted horizontal chart for all 18 cities, winner highlighting, dollar labels, and sale-count hover tooltips. 3. Append a brief AGENT_LOG entry."
+- **Agent produced:** Copilot added a dedicated Q1 section, explicit full-dataset and valid-price-scope constants, source and valid-row count checks, city/state grouping, winner highlighting, a sorted all-city bar chart, and exact median/sale-count hover tooltips.
+- **Checked or changed:** The implementation uses `listing_id` as a parsed row key and does not deduplicate addresses. Browser verification will confirm the loaded row counts, 18-city chart, exact winner value, and unchanged Q1 values after changing the campus and city filters.
+```

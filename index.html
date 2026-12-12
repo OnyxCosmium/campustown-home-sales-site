@@ -143,6 +143,63 @@
       font-size: 1.35rem;
     }
 
+    .q1-section {
+      margin: 0 0 2rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: 1.25rem;
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+    }
+
+    .q1-section h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+    }
+
+    .q1-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q1-answer strong {
+      color: #9b4b28;
+    }
+
+    .q1-scope {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q1-chart-title {
+      margin: 0.75rem 0 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      z-index: 20;
+      display: none;
+      max-width: 18rem;
+      border: 1px solid #cbd3df;
+      border-radius: 0.4rem;
+      background: #172033;
+      color: white;
+      padding: 0.55rem 0.65rem;
+      box-shadow: 0 0.5rem 1.25rem rgb(23 32 51 / 0.18);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      pointer-events: none;
+    }
+
+    .q1-bar { fill: #99a3b1; cursor: default; }
+    .q1-bar-winner { fill: #b95f33; cursor: default; }
+
     .chart-subtitle {
       min-height: 2.5rem;
       margin: 0.25rem 0 0.75rem;
@@ -331,6 +388,15 @@
       </article>
     </div>
 
+    <section class="q1-section" aria-labelledby="q1-title">
+      <h2 id="q1-title">Q1: Highest Median Sale Price by City</h2>
+      <p class="q1-answer" id="q1-answer" role="status">Loading the all-city median...</p>
+      <p class="q1-scope" id="q1-scope">Valid price scope: $10,000 to $5,000,000, inclusive. This analysis is not changed by the page filters.</p>
+      <p class="q1-chart-title">Median Sale Price by City, All 18 Cities</p>
+      <svg id="q1-chart" class="chart" role="img" aria-label="Horizontal bar chart ranking median sale prices for all 18 cities"></svg>
+    </section>
+    <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+
     <div class="chart-grid" aria-label="Market analysis charts">
       <article class="chart-card">
         <h2>Campus price comparison</h2>
@@ -442,6 +508,110 @@
     function average(values) {
       const valid = values.filter((value) => Number.isFinite(value));
       return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null;
+    }
+
+    function renderQ1(validRecords) {
+      const answer = document.querySelector("#q1-answer");
+      const scope = document.querySelector("#q1-scope");
+      const chart = document.querySelector("#q1-chart");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const pricesByCity = new Map();
+
+      for (const record of validRecords) {
+        const label = `${record.city}, ${record.state}`;
+        if (!pricesByCity.has(label)) pricesByCity.set(label, []);
+        pricesByCity.get(label).push(record.price);
+      }
+
+      const items = [...pricesByCity].map(([label, prices]) => ({
+        label,
+        median: median(prices),
+        count: prices.length
+      })).sort((a, b) => b.median - a.median || a.label.localeCompare(b.label));
+
+      const winningMedian = items[0]?.median;
+      const winners = items.filter(({ median: value }) => value === winningMedian);
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const winnerNames = winners.map(({ label }) => label).join(" and ");
+      answer.innerHTML = `<strong>${winnerNames}</strong> ${winners.length > 1 ? "tie" : "has"} the highest median sale price at <strong>${currency.format(winningMedian)}</strong>.`;
+      scope.textContent = `Valid price scope: $10,000 to $5,000,000, inclusive (${validRecords.length.toLocaleString("en-US")} valid sales across ${items.length} cities). This analysis is not changed by the page filters.`;
+
+      const width = 760;
+      const left = 210;
+      const right = 105;
+      const top = 10;
+      const rowHeight = 31;
+      const height = top * 2 + items.length * rowHeight + 44;
+      const plotWidth = width - left - right;
+      const maxValue = Math.max(...items.map(({ median: value }) => value), 1);
+      const roundedMax = Math.ceil(maxValue / 100000) * 100000;
+      const x = (value) => left + value / roundedMax * plotWidth;
+
+      chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      chart.replaceChildren();
+
+      for (let step = 0; step <= 5; step += 1) {
+        const value = roundedMax * step / 5;
+        const gridX = x(value);
+        chart.append(
+          svgNode("line", {
+            x1: gridX,
+            y1: top,
+            x2: gridX,
+            y2: top + items.length * rowHeight,
+            class: "grid-line"
+          }),
+          svgNode("text", {
+            x: gridX,
+            y: top + items.length * rowHeight + 20,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, compactCurrency(value))
+        );
+      }
+
+      items.forEach((item, index) => {
+        const y = top + index * rowHeight;
+        const barWidth = item.median / roundedMax * plotWidth;
+        const winner = item.median === winningMedian;
+        const bar = svgNode("rect", {
+          x: left,
+          y: y + 3,
+          width: barWidth,
+          height: 21,
+          rx: 3,
+          class: winner ? "q1-bar-winner" : "q1-bar",
+          tabindex: "0",
+          "aria-label": `${item.label}: median ${currency.format(item.median)}, ${item.count.toLocaleString("en-US")} sales`
+        });
+        bar.append(svgNode("title", {}, `${item.label}: ${currency.format(item.median)}, ${item.count.toLocaleString("en-US")} valid sales`));
+
+        const showTooltip = (event) => {
+          tooltip.innerHTML = `<strong>${item.label}</strong><br>Median: ${currency.format(item.median)}<br>Valid sales: ${item.count.toLocaleString("en-US")}`;
+          tooltip.style.display = "block";
+          const rect = event.currentTarget.getBoundingClientRect();
+          tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+          tooltip.style.top = `${Math.max(12, rect.top - tooltip.offsetHeight / 2)}px`;
+        };
+        const hideTooltip = () => {
+          tooltip.style.display = "none";
+        };
+        bar.addEventListener("mouseenter", showTooltip);
+        bar.addEventListener("mousemove", showTooltip);
+        bar.addEventListener("mouseleave", hideTooltip);
+        bar.addEventListener("focus", showTooltip);
+        bar.addEventListener("blur", hideTooltip);
+
+        chart.append(
+          svgNode("text", { x: left - 10, y: y + 18, "text-anchor": "end", class: "chart-label" }, item.label),
+          bar,
+          svgNode("text", { x: left + barWidth + 7, y: y + 18, class: "chart-label" }, currency.format(item.median))
+        );
+      });
     }
 
     function renderBarChart(cleanedRecords, selectedCampus, selectedCity) {
@@ -628,6 +798,7 @@
         const text = await response.text();
         const rows = parseCsv(text);
         const headers = rows.shift();
+        const listingIdIndex = headers.indexOf("listing_id");
         const cityIndex = headers.indexOf("city");
         const stateIndex = headers.indexOf("state");
         const campusIndex = headers.indexOf("university");
@@ -637,6 +808,7 @@
         const bedsIndex = headers.indexOf("beds");
         const bathsIndex = headers.indexOf("baths");
         const records = rows.map((row) => ({
+          listingId: row[listingIdIndex],
           city: row[cityIndex],
           state: row[stateIndex],
           campus: row[campusIndex],
@@ -646,6 +818,19 @@
           beds: Number(row[bedsIndex]),
           baths: Number(row[bathsIndex])
         }));
+        const FULL_DATASET = records;
+        const VALID_PRICE_SCOPE = FULL_DATASET.filter(({ price }) =>
+          Number.isFinite(price) && price >= 10000 && price <= 5000000
+        );
+
+        if (FULL_DATASET.length !== 35442) {
+          throw new Error(`Expected 35,442 source rows; loaded ${FULL_DATASET.length.toLocaleString("en-US")}.`);
+        }
+        if (VALID_PRICE_SCOPE.length !== 35371) {
+          throw new Error(`Expected 35,371 valid rows; found ${VALID_PRICE_SCOPE.length.toLocaleString("en-US")}.`);
+        }
+
+        renderQ1(VALID_PRICE_SCOPE);
         const campuses = [...new Set(records.map(({ campus }) => campus))].sort((a, b) =>
           a.localeCompare(b)
         );
