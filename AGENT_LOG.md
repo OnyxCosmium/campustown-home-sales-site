@@ -81,3 +81,9 @@ The third and last is the home size vs the sale price, which should be a scatter
 - **Agent produced:** Added section navigation, an editorial title and introduction, Google Fonts typography, and a responsive four-stat strip computed from the full CSV.
 - **Checked or changed:** Summary stats are derived from all rows and the inclusive valid-price scope, independently of page filters.
 ```
+
+## 2026-12-13: Adding Q2 Mean-to-Median Price Gap
+
+- **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first. Add Question 2 (Q2) directly below the Q1 section on `index.html`, using all 35,442 rows with valid numeric `sale_price`, grouping by city plus state, and calculating median, mean, and percentage gap for all 18 cities. Add the written winner and real-outlier explanation, a sorted connected dot/dumbbell chart with winner highlighting and exact hover values, and append an AGENT_LOG entry verifying the all-rows rule."
+- **Agent produced:** Added a Q2 section below Q1 with an all-rows 18-city calculation, an Athens, GA winner answer, an explanatory outlier citation, and a sorted median-versus-mean dumbbell chart with accent highlighting and exact tooltips.
+- **Checked or changed:** Verified that the CSV contains 35,442 valid numeric `sale_price` values and 18 city/state groups; Athens, GA has the largest gap at 32.8%, with a mean of $491,376.90 and median of $370,000. The result is driven in part by an $81.51 million outlier and additional multi-million-dollar upper-tail sales. Q2 does not apply the $10,000-$5,000,000 price filter and is unaffected by page filters.
