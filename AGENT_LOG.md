@@ -65,3 +65,19 @@ The third and last is the home size vs the sale price, which should be a scatter
 - **Agent produced:** Copilot added a dedicated Q1 section, explicit full-dataset and valid-price-scope constants, source and valid-row count checks, city/state grouping, winner highlighting, a sorted all-city bar chart, and exact median/sale-count hover tooltips.
 - **Checked or changed:** The implementation uses `listing_id` as a parsed row key and does not deduplicate addresses. Browser verification will confirm the loaded row counts, 18-city chart, exact winner value, and unchanged Q1 values after changing the campus and city filters.
 ```
+
+```markdown
+## 2026-12-13: Focusing the Page on Q1
+
+- **Asked:** "Remove the old Part 1 dashboard sections so the page focuses cleanly on Q1."
+- **Agent produced:** Removed the Part 1 filters, KPI cards, market charts, city summary table, and their unused styles and scripts. Kept the page title, Q1 answer and chart, and dataset citation.
+- **Checked or changed:** Q1 continues to use all 35,371 sales in the inclusive $10,000-$5,000,000 price scope without deduplicating street addresses, and highlights Davis, CA at $889,000.
+```
+
+```markdown
+## 2026-12-13: Adding the Editorial Hero
+
+- **Asked:** "Add a clean, editorial hero header to the top of `index.html` above the Q1 section that introduces the project and displays four dataset-level summary stats."
+- **Agent produced:** Added section navigation, an editorial title and introduction, Google Fonts typography, and a responsive four-stat strip computed from the full CSV.
+- **Checked or changed:** Summary stats are derived from all rows and the inclusive valid-price scope, independently of page filters.
+```
