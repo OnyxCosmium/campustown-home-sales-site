@@ -87,3 +87,31 @@ The third and last is the home size vs the sale price, which should be a scatter
 - **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first. Add Question 2 (Q2) directly below the Q1 section on `index.html`, using all 35,442 rows with valid numeric `sale_price`, grouping by city plus state, and calculating median, mean, and percentage gap for all 18 cities. Add the written winner and real-outlier explanation, a sorted connected dot/dumbbell chart with winner highlighting and exact hover values, and append an AGENT_LOG entry verifying the all-rows rule."
 - **Agent produced:** Added a Q2 section below Q1 with an all-rows 18-city calculation, an Athens, GA winner answer, an explanatory outlier citation, and a sorted median-versus-mean dumbbell chart with accent highlighting and exact tooltips.
 - **Checked or changed:** Verified that the CSV contains 35,442 valid numeric `sale_price` values and 18 city/state groups; Athens, GA has the largest gap at 32.8%, with a mean of $491,376.90 and median of $370,000. The result is driven in part by an $81.51 million outlier and additional multi-million-dollar upper-tail sales. Q2 does not apply the $10,000-$5,000,000 price filter and is unaffected by page filters.
+
+## 2026-12-13: Adding Q3 City Mean Sale Price Rankings
+
+- **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first.
+
+Add **Question 3 (Q3)** directly below the Q2 section on `index.html`. Please follow all specifications carefully:
+
+1. **Q3 Data Scope & Dual Ranking Calculation:**
+   - Group by **City** (`city` + `state` combined, all 18 cities). Keep all rows with a valid numeric `sale_price` without deduplicating street addresses (`listing_id` is unique).
+   - Compute two separate rankings of the 18 cities by **mean** `sale_price` (where **Rank 1** is the highest mean):
+     1. **All Rows Ranking:** Using all rows with a valid numeric `sale_price` (35,442 rows, no price filter).
+     2. **Valid Price Scope Ranking:** Using only rows where `sale_price` is between **$10,000 and $5,000,000, inclusive** (35,371 rows).
+   - For every city, compute its rank in both lists and the **rank change** (`all_rows_rank - valid_scope_rank`, so a positive number like `+2` means the city moved up 2 spots into a higher rank under the valid price scope, `-3` means it dropped 3 spots, and `0` means no change).
+
+2. **Written Answer:**
+   - Create a clearly labeled section: **Q3: City Mean Sale Price Rankings — All Rows vs. Valid Price Scope**.
+   - Explicitly list **every city that changes rank** between the two methods, stating its exact All-Rows rank, its Valid-Scope rank, and how many positions it moved (e.g., `"Athens, GA moved from Rank #X to Rank #Y (down Z positions)"`). Also note how many cities remained unchanged.
+   - Keep Q3 static (computed from the full dataset, unaffected by any page filters).
+
+3. **Chart (3rd Distinct Chart Type — Slope Chart / Bump Chart):**
+   - Since Q1 uses a horizontal bar chart and Q2 uses a dumbbell dot plot, visualize Q3 using a **slope chart (or bump chart)** with two vertical columns: **All Rows Rank (1–18)** on the left and **Valid Price Scope Rank (1–18)** on the right, connected by lines for all 18 cities.
+   - Highlight the lines and labels of the **cities that changed rank** in distinct accent colors (for example, one accent for cities that moved up and another for cities that dropped) while keeping cities with unchanged ranks (`0` change) in a muted neutral gray.
+   - Label each city cleanly on both sides with its rank number (`#1`, `#2`, etc.) and city name so labels never overlap, and include styled hover tooltips showing the city's All-Rows Rank, Valid-Scope Rank, Position Change, All-Rows Mean Price, and Valid-Scope Mean Price.
+
+4. **Documentation:**
+   - Append a brief entry to `AGENT_LOG.md` documenting the addition of Q3 and the dual-ranking calculation."
+- **Agent produced:** Added Q3 directly below Q2 with the full-dataset and valid-scope mean rankings, explicit rank-change text for the three changed cities, a 15-city unchanged count, and an 18-city SVG slope chart with up/down/neutral styling and exact hover tooltips.
+- **Checked or changed:** Computed both rankings from the CSV: 35,442 all-rows prices and 35,371 valid-scope prices across 18 cities. Verified the changed cities are Athens, GA (down 2, #9 to #11), Madison, WI (up 1, #10 to #9), and State College, PA (up 1, #11 to #10); 15 cities remained unchanged.
