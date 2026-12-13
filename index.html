@@ -183,6 +183,21 @@
       font-size: 1.5rem;
     }
 
+    .q3-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+    }
+
+    .q3-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
     .q1-answer {
       max-width: 56rem;
       margin: 0.5rem 0 0.25rem;
@@ -215,6 +230,29 @@
       font-size: 0.85rem;
     }
 
+    .q3-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q3-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q3-answer strong { color: var(--accent); }
+
+    .q3-change-list {
+      margin: 0.5rem 0 1rem 1.25rem;
+      padding: 0;
+      color: var(--ink);
+    }
+
+    .q3-change-list li { margin: 0.25rem 0; }
+
     .q1-chart-title {
       margin: 0.75rem 0 0;
       font-family: inherit;
@@ -228,6 +266,33 @@
       font-size: 1.05rem;
       font-weight: 700;
     }
+
+    .q3-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q3-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0.35rem 0 0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .q3-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .q3-legend-line {
+      width: 1.25rem;
+      height: 3px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .q3-legend-up { background: #287c65; }
+    .q3-legend-down { background: #c56a45; }
+    .q3-legend-neutral { background: #a8afb8; }
 
     .q2-legend {
       display: flex;
@@ -250,6 +315,7 @@
 
     .q1-chart-scroll { overflow-x: auto; }
     .q2-chart-scroll { overflow-x: auto; }
+    .q3-chart-scroll { overflow-x: auto; }
 
     .chart-tooltip {
       position: fixed;
@@ -282,6 +348,20 @@
     .q2-dot { cursor: help; }
     .q2-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+    .q3-column-title {
+      fill: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .q3-rank-line-neutral { stroke: #a8afb8; stroke-width: 2; }
+    .q3-rank-line-up { stroke: #287c65; stroke-width: 4; }
+    .q3-rank-line-down { stroke: #c56a45; stroke-width: 4; }
+    .q3-label-neutral { fill: #727b88; }
+    .q3-label-up { fill: #287c65; font-weight: 700; }
+    .q3-label-down { fill: #c56a45; font-weight: 700; }
+    .q3-slope-dot { cursor: help; }
+    .q3-slope-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
     .chart {
       display: block;
       width: 100%;
@@ -311,6 +391,7 @@
       .stat { padding: 0.85rem; }
       .q1-chart { min-width: 48rem; }
       .q2-chart { min-width: 44rem; }
+      .q3-chart { min-width: 49rem; }
     }
 
     @media (max-width: 52rem) {
@@ -327,6 +408,7 @@
         <a class="site-name" href="#top">College-Town Home Sales</a>
         <nav class="section-nav" aria-label="Page sections">
           <a href="#questions">Questions</a>
+          <a href="#q3">Q3</a>
           <a href="#explore">Explore</a>
           <a href="#insights">Insights</a>
           <a href="#methods">Methods</a>
@@ -384,6 +466,22 @@
       </div>
       <div class="q2-chart-scroll">
         <svg id="q2-chart" class="chart q2-chart" role="img" aria-label="Connected dot plot comparing mean and median sale prices for all 18 cities"></svg>
+      </div>
+    </section>
+    <section class="q3-section" id="q3" aria-labelledby="q3-title">
+      <h2 id="q3-title">Q3: City Mean Sale Price Rankings — All Rows vs. Valid Price Scope</h2>
+      <p class="q3-answer" id="q3-answer" role="status">Loading the two city rankings...</p>
+      <p class="q3-scope" id="q3-scope">All-Rows Ranking uses every valid numeric sale_price; Valid Price Scope uses $10,000 to $5,000,000, inclusive.</p>
+      <ul class="q3-change-list" id="q3-change-list" aria-label="Cities whose rank changed"></ul>
+      <p class="q3-answer" id="q3-unchanged"></p>
+      <h3 class="q3-chart-title">City Rank Movement: All Rows to Valid Price Scope</h3>
+      <div class="q3-legend" aria-label="Slope chart legend">
+        <span class="q3-legend-item"><span class="q3-legend-line q3-legend-up"></span>Moved up</span>
+        <span class="q3-legend-item"><span class="q3-legend-line q3-legend-down"></span>Moved down</span>
+        <span class="q3-legend-item"><span class="q3-legend-line q3-legend-neutral"></span>Rank unchanged</span>
+      </div>
+      <div class="q3-chart-scroll">
+        <svg id="q3-chart" class="chart q3-chart" role="img" aria-label="Slope chart comparing all-rows and valid-price-scope ranks for all 18 cities"></svg>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
@@ -722,6 +820,195 @@
       });
     }
 
+    function renderQ3(records, validRecords) {
+      const answer = document.querySelector("#q3-answer");
+      const scope = document.querySelector("#q3-scope");
+      const changeList = document.querySelector("#q3-change-list");
+      const unchangedText = document.querySelector("#q3-unchanged");
+      const chart = document.querySelector("#q3-chart");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const allPrices = new Map();
+      const validPrices = new Map();
+
+      for (const record of records) {
+        if (!Number.isFinite(record.price)) continue;
+        const label = `${record.city}, ${record.state}`;
+        if (!allPrices.has(label)) allPrices.set(label, []);
+        allPrices.get(label).push(record.price);
+      }
+
+      for (const record of validRecords) {
+        const label = `${record.city}, ${record.state}`;
+        if (!validPrices.has(label)) validPrices.set(label, []);
+        validPrices.get(label).push(record.price);
+      }
+
+      const allMeans = [...allPrices].map(([label, prices]) => ({
+        label,
+        mean: prices.reduce((sum, price) => sum + price, 0) / prices.length
+      })).sort((a, b) => b.mean - a.mean || a.label.localeCompare(b.label));
+      const validMeans = [...validPrices].map(([label, prices]) => ({
+        label,
+        mean: prices.reduce((sum, price) => sum + price, 0) / prices.length
+      })).sort((a, b) => b.mean - a.mean || a.label.localeCompare(b.label));
+
+      if (allMeans.length !== 18 || validMeans.length !== 18) {
+        throw new Error(`Expected 18 cities for Q3; found ${allMeans.length} all-rows and ${validMeans.length} valid-scope cities.`);
+      }
+
+      const allRank = new Map(allMeans.map((item, index) => [item.label, index + 1]));
+      const validRank = new Map(validMeans.map((item, index) => [item.label, index + 1]));
+      const allMeanMap = new Map(allMeans.map(({ label, mean }) => [label, mean]));
+      const validMeanMap = new Map(validMeans.map(({ label, mean }) => [label, mean]));
+
+      const items = allMeans.map(({ label }) => {
+        const allRowsRank = allRank.get(label);
+        const validScopeRank = validRank.get(label);
+        const rankChange = allRowsRank - validScopeRank;
+        return {
+          label,
+          allRowsRank,
+          validScopeRank,
+          rankChange,
+          allRowsMean: allMeanMap.get(label),
+          validScopeMean: validMeanMap.get(label)
+        };
+      });
+      const changed = items.filter(({ rankChange }) => rankChange !== 0)
+        .sort((a, b) => a.label.localeCompare(b.label));
+      const unchangedCount = items.length - changed.length;
+      const currency2 = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      answer.innerHTML = `<strong>${changed.length} cities</strong> changed rank between the All-Rows and Valid-Price-Scope mean rankings.`;
+      scope.textContent = `All-Rows Ranking: ${records.length.toLocaleString("en-US")} valid numeric sale_price rows. Valid Price Scope: ${validRecords.length.toLocaleString("en-US")} rows from $10,000 to $5,000,000, inclusive.`;
+      changeList.replaceChildren();
+      for (const item of changed) {
+        const direction = item.rankChange > 0 ? "up" : "down";
+        const positions = Math.abs(item.rankChange);
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${item.label}</strong> moved from Rank #${item.allRowsRank} to Rank #${item.validScopeRank} (<strong>${direction} ${positions} position${positions === 1 ? "" : "s"}</strong>)`;
+        changeList.append(li);
+      }
+      unchangedText.innerHTML = `<strong>${unchangedCount} cities remained unchanged</strong> between the two rankings.`;
+
+      const width = 760;
+      const left = 275;
+      const right = 275;
+      const top = 54;
+      const rowHeight = 30;
+      const height = top + 18 * rowHeight + 18;
+      const leftX = left;
+      const rightX = width - right;
+
+      chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      chart.replaceChildren();
+      chart.append(
+        svgNode("text", { x: leftX, y: 25, "text-anchor": "middle", class: "q3-column-title" }, "All Rows Rank (1–18)"),
+        svgNode("text", { x: rightX, y: 25, "text-anchor": "middle", class: "q3-column-title" }, "Valid Price Scope Rank (1–18)")
+      );
+
+      const byAllRank = [...items].sort((a, b) => a.allRowsRank - b.allRowsRank);
+      const byValidRank = [...items].sort((a, b) => a.validScopeRank - b.validScopeRank);
+
+      for (const item of items) {
+        const allY = top + (item.allRowsRank - 1) * rowHeight;
+        const validY = top + (item.validScopeRank - 1) * rowHeight;
+        const status = item.rankChange > 0 ? "up" : item.rankChange < 0 ? "down" : "neutral";
+        const line = svgNode("line", {
+          x1: leftX,
+          y1: allY,
+          x2: rightX,
+          y2: validY,
+          class: `q3-rank-line-${status}`,
+          tabindex: "0",
+          "aria-label": `${item.label}: All-Rows Rank ${item.allRowsRank}, Valid-Scope Rank ${item.validScopeRank}, position change ${item.rankChange}`
+        });
+        line.append(svgNode("title", {}, `${item.label}: All-Rows Rank #${item.allRowsRank}; Valid-Scope Rank #${item.validScopeRank}`));
+
+        const showTooltip = (event) => {
+          const changeText = item.rankChange === 0
+            ? "0 (unchanged)"
+            : `${item.rankChange > 0 ? "+" : ""}${item.rankChange} (${item.rankChange > 0 ? "up" : "down"})`;
+          tooltip.innerHTML = `<strong>${item.label}</strong><br>All-Rows Rank: #${item.allRowsRank}<br>Valid-Scope Rank: #${item.validScopeRank}<br>Position Change: ${changeText}<br>All-Rows Mean Price: ${currency2.format(item.allRowsMean)}<br>Valid-Scope Mean Price: ${currency2.format(item.validScopeMean)}`;
+          tooltip.style.display = "block";
+          const rect = event.currentTarget.getBoundingClientRect();
+          tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+          tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+        };
+        const hideTooltip = () => {
+          tooltip.style.display = "none";
+        };
+        line.addEventListener("mouseenter", showTooltip);
+        line.addEventListener("mousemove", showTooltip);
+        line.addEventListener("mouseleave", hideTooltip);
+        line.addEventListener("focus", showTooltip);
+        line.addEventListener("blur", hideTooltip);
+        chart.append(line);
+      }
+
+      byAllRank.forEach((item) => {
+        const status = item.rankChange > 0 ? "up" : item.rankChange < 0 ? "down" : "neutral";
+        const y = top + (item.allRowsRank - 1) * rowHeight;
+        chart.append(svgNode("text", {
+          x: leftX - 12,
+          y: y + 4,
+          "text-anchor": "end",
+          class: `chart-label q3-label-${status}`
+        }, `#${item.allRowsRank} ${item.label}`));
+      });
+
+      byValidRank.forEach((item) => {
+        const status = item.rankChange > 0 ? "up" : item.rankChange < 0 ? "down" : "neutral";
+        const y = top + (item.validScopeRank - 1) * rowHeight;
+        chart.append(svgNode("text", {
+          x: rightX + 12,
+          y: y + 4,
+          "text-anchor": "start",
+          class: `chart-label q3-label-${status}`
+        }, `#${item.validScopeRank} ${item.label}`));
+      });
+
+      for (const item of items) {
+        const allY = top + (item.allRowsRank - 1) * rowHeight;
+        const validY = top + (item.validScopeRank - 1) * rowHeight;
+        const status = item.rankChange > 0 ? "up" : item.rankChange < 0 ? "down" : "neutral";
+        const dotColor = status === "up" ? "#287c65" : status === "down" ? "#c56a45" : "#a8afb8";
+        [leftX, rightX].forEach((dotX, dotIndex) => {
+          const dot = svgNode("circle", {
+            cx: dotX,
+            cy: dotIndex === 0 ? allY : validY,
+            r: item.rankChange === 0 ? 4 : 5,
+            fill: dotColor,
+            class: "q3-slope-dot",
+            tabindex: "0",
+            "aria-label": `${item.label}: All-Rows Mean ${currency2.format(item.allRowsMean)}, Valid-Scope Mean ${currency2.format(item.validScopeMean)}`
+          });
+          dot.append(svgNode("title", {}, `${item.label}: All-Rows Rank #${item.allRowsRank}; Valid-Scope Rank #${item.validScopeRank}`));
+          const showTooltip = (event) => {
+            const changeText = item.rankChange === 0
+              ? "0 (unchanged)"
+              : `${item.rankChange > 0 ? "+" : ""}${item.rankChange} (${item.rankChange > 0 ? "up" : "down"})`;
+            tooltip.innerHTML = `<strong>${item.label}</strong><br>All-Rows Rank: #${item.allRowsRank}<br>Valid-Scope Rank: #${item.validScopeRank}<br>Position Change: ${changeText}<br>All-Rows Mean Price: ${currency2.format(item.allRowsMean)}<br>Valid-Scope Mean Price: ${currency2.format(item.validScopeMean)}`;
+            tooltip.style.display = "block";
+            const rect = event.currentTarget.getBoundingClientRect();
+            tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+            tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+          };
+          dot.addEventListener("mouseenter", showTooltip);
+          dot.addEventListener("mousemove", showTooltip);
+          dot.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+          dot.addEventListener("focus", showTooltip);
+          dot.addEventListener("blur", () => { tooltip.style.display = "none"; });
+          chart.append(dot);
+        });
+      }
+    }
+
     async function loadQ1() {
       try {
         const response = await fetch("data/college_town_home_sales.csv");
@@ -753,9 +1040,11 @@
         renderDatasetStats(records, validPriceScope);
         renderQ1(validPriceScope);
         renderQ2(records);
+        renderQ3(records, validPriceScope);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q3-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
