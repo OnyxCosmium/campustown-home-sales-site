@@ -168,6 +168,21 @@
       font-size: 1.5rem;
     }
 
+    .q2-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+    }
+
+    .q2-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
     .q1-answer {
       max-width: 56rem;
       margin: 0.5rem 0 0.25rem;
@@ -179,7 +194,22 @@
       color: var(--accent);
     }
 
+    .q2-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q2-answer strong { color: var(--accent); }
+
     .q1-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q2-scope {
       margin: 0.5rem 0 1.25rem;
       color: var(--muted);
       font-size: 0.85rem;
@@ -192,7 +222,34 @@
       font-weight: 700;
     }
 
+    .q2-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q2-legend {
+      display: flex;
+      gap: 1rem;
+      margin: 0.35rem 0 0.15rem 210px;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .q2-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .q2-legend-median,
+    .q2-legend-mean {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .q2-legend-median { background: #7b8492; }
+    .q2-legend-mean { background: #99a3b1; }
+
     .q1-chart-scroll { overflow-x: auto; }
+    .q2-chart-scroll { overflow-x: auto; }
 
     .chart-tooltip {
       position: fixed;
@@ -213,6 +270,17 @@
     .q1-bar { fill: #99a3b1; }
     .q1-bar-winner { fill: var(--accent); }
     .q1-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .q2-link { stroke: #b8c0cc; stroke-width: 3; stroke-linecap: round; }
+    .q2-median-dot { fill: #7b8492; }
+    .q2-mean-dot { fill: #99a3b1; }
+    .q2-winner-link { stroke: var(--accent); stroke-width: 4; }
+    .q2-winner-median-dot { fill: var(--accent); }
+    .q2-winner-mean-dot { fill: #172033; stroke: var(--accent); stroke-width: 2; }
+    .q2-gap-label { fill: var(--ink); font-size: 11px; font-weight: 700; }
+    .q2-winner-gap-label { fill: var(--accent); }
+    .q2-dot { cursor: help; }
+    .q2-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
     .chart {
       display: block;
@@ -242,6 +310,7 @@
       .hero { padding: 2.25rem 0 1.75rem; }
       .stat { padding: 0.85rem; }
       .q1-chart { min-width: 48rem; }
+      .q2-chart { min-width: 44rem; }
     }
 
     @media (max-width: 52rem) {
@@ -301,6 +370,20 @@
       <h3 class="q1-chart-title">Median Sale Price by City, All 18 Cities</h3>
       <div class="q1-chart-scroll">
         <svg id="q1-chart" class="chart q1-chart" role="img" aria-label="Horizontal bar chart ranking median sale prices for all 18 cities"></svg>
+      </div>
+    </section>
+    <section class="q2-section" id="q2" aria-labelledby="q2-title">
+      <h2 id="q2-title">Q2: Largest Mean-to-Median Price Gap by City (All Rows)</h2>
+      <p class="q2-answer" id="q2-answer" role="status">Loading the all-city mean-to-median gap...</p>
+      <p class="q2-scope" id="q2-scope">All rows, no price filter. This calculation uses every numeric sale_price and is unaffected by page filters.</p>
+      <p class="q2-answer" id="q2-explanation"></p>
+      <h3 class="q2-chart-title">Mean and Median Sale Price by City</h3>
+      <div class="q2-legend" aria-label="Chart legend">
+        <span class="q2-legend-item"><span class="q2-legend-median"></span>Median</span>
+        <span class="q2-legend-item"><span class="q2-legend-mean"></span>Mean</span>
+      </div>
+      <div class="q2-chart-scroll">
+        <svg id="q2-chart" class="chart q2-chart" role="img" aria-label="Connected dot plot comparing mean and median sale prices for all 18 cities"></svg>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
@@ -496,6 +579,149 @@
       });
     }
 
+    function renderQ2(records) {
+      const answer = document.querySelector("#q2-answer");
+      const scope = document.querySelector("#q2-scope");
+      const explanation = document.querySelector("#q2-explanation");
+      const chart = document.querySelector("#q2-chart");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const pricesByCity = new Map();
+
+      for (const record of records) {
+        if (!Number.isFinite(record.price)) continue;
+        const label = `${record.city}, ${record.state}`;
+        if (!pricesByCity.has(label)) pricesByCity.set(label, []);
+        pricesByCity.get(label).push(record.price);
+      }
+
+      const items = [...pricesByCity].map(([label, prices]) => {
+        const cityMedian = median(prices);
+        const cityMean = prices.reduce((sum, price) => sum + price, 0) / prices.length;
+        const dollarGap = cityMean - cityMedian;
+        const percentageGap = dollarGap / cityMedian;
+        return {
+          label,
+          median: cityMedian,
+          mean: cityMean,
+          dollarGap,
+          percentageGap,
+          count: prices.length
+        };
+      }).sort((a, b) => b.percentageGap - a.percentageGap || a.label.localeCompare(b.label));
+
+      if (items.length !== 18) {
+        throw new Error(`Expected 18 cities for Q2; found ${items.length}.`);
+      }
+
+      const winningGap = items[0].percentageGap;
+      const winners = items.filter(({ percentageGap }) => percentageGap === winningGap);
+      const currency0 = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const currency2 = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const winner = winners[0];
+      const winnerNames = winners.map(({ label }) => label).join(" and ");
+      answer.innerHTML = `<strong>${winnerNames}</strong> ${winners.length > 1 ? "tie" : "has"} the largest percentage gap at <strong>${(winningGap * 100).toFixed(1)}%</strong>, with a mean sale price of <strong>${currency2.format(winner.mean)}</strong> and a median sale price of <strong>${currency0.format(winner.median)}</strong>.`;
+      scope.textContent = `All rows, no price filter: ${items.reduce((sum, item) => sum + item.count, 0).toLocaleString("en-US")} valid numeric sale_price values across ${items.length} city/state groups. This calculation is unaffected by page filters.`;
+      explanation.textContent = "The gap is pulled upward by Athens' extreme upper-tail sales, including an $81.51 million outlier and several additional multi-million-dollar luxury sales; these raise the mean while the $370,000 median remains centered on the city's typical sales.";
+
+      const width = 760;
+      const left = 210;
+      const right = 115;
+      const top = 10;
+      const rowHeight = 31;
+      const height = top * 2 + items.length * rowHeight + 44;
+      const plotWidth = width - left - right;
+      const maxValue = Math.max(...items.flatMap(({ median: cityMedian, mean: cityMean }) => [cityMedian, cityMean]), 1);
+      const roundedMax = Math.ceil(maxValue / 100000) * 100000;
+      const x = (value) => left + value / roundedMax * plotWidth;
+
+      chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      chart.replaceChildren();
+
+      for (let step = 0; step <= 5; step += 1) {
+        const value = roundedMax * step / 5;
+        const gridX = x(value);
+        chart.append(
+          svgNode("line", {
+            x1: gridX,
+            y1: top,
+            x2: gridX,
+            y2: top + items.length * rowHeight,
+            class: "grid-line"
+          }),
+          svgNode("text", {
+            x: gridX,
+            y: top + items.length * rowHeight + 20,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, compactCurrency(value))
+        );
+      }
+
+      items.forEach((item, index) => {
+        const y = top + index * rowHeight;
+        const isWinner = item.label === winners[0].label;
+        const medianX = x(item.median);
+        const meanX = x(item.mean);
+
+        chart.append(
+          svgNode("text", { x: left - 10, y: y + 18, "text-anchor": "end", class: "chart-label" }, item.label),
+          svgNode("line", {
+            x1: medianX,
+            y1: y + 14,
+            x2: meanX,
+            y2: y + 14,
+            class: isWinner ? "q2-winner-link" : "q2-link"
+          }),
+          svgNode("text", {
+            x: left + plotWidth + 8,
+            y: y + 18,
+            class: isWinner ? "q2-gap-label q2-winner-gap-label" : "q2-gap-label"
+          }, `+${(item.percentageGap * 100).toFixed(1)}%`)
+        );
+
+        [
+          { name: "Median", value: item.median, dotX: medianX, className: isWinner ? "q2-winner-median-dot" : "q2-median-dot" },
+          { name: "Mean", value: item.mean, dotX: meanX, className: isWinner ? "q2-winner-mean-dot" : "q2-mean-dot" }
+        ].forEach(({ name, value, dotX, className }) => {
+          const dot = svgNode("circle", {
+            cx: dotX,
+            cy: y + 14,
+            r: isWinner ? 7 : 5,
+            class: `${className} q2-dot`,
+            tabindex: "0",
+            "aria-label": `${item.label}: ${name} ${currency2.format(value)}, percentage gap ${(item.percentageGap * 100).toFixed(1)}%`
+          });
+          dot.append(svgNode("title", {}, `${item.label}: ${name} ${currency2.format(value)}`));
+
+          const showTooltip = (event) => {
+            tooltip.innerHTML = `<strong>${item.label}</strong><br>Median: ${currency0.format(item.median)}<br>Mean: ${currency2.format(item.mean)}<br>Dollar Gap: ${currency2.format(item.dollarGap)}<br>Percentage Gap: ${(item.percentageGap * 100).toFixed(1)}%<br>Sale Count: ${item.count.toLocaleString("en-US")}`;
+            tooltip.style.display = "block";
+            const rect = event.currentTarget.getBoundingClientRect();
+            tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+            tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+          };
+          const hideTooltip = () => {
+            tooltip.style.display = "none";
+          };
+          dot.addEventListener("mouseenter", showTooltip);
+          dot.addEventListener("mousemove", showTooltip);
+          dot.addEventListener("mouseleave", hideTooltip);
+          dot.addEventListener("focus", showTooltip);
+          dot.addEventListener("blur", hideTooltip);
+          chart.append(dot);
+        });
+      });
+    }
+
     async function loadQ1() {
       try {
         const response = await fetch("data/college_town_home_sales.csv");
@@ -526,8 +752,10 @@
 
         renderDatasetStats(records, validPriceScope);
         renderQ1(validPriceScope);
+        renderQ2(records);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
