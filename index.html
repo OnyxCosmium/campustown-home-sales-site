@@ -401,7 +401,23 @@
       box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
     }
 
+    .q6-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+      scroll-margin-top: 7rem;
+    }
+
     .q5-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
+    .q6-section h2 {
       margin: 0;
       font-family: var(--font-display);
       font-size: 1.5rem;
@@ -427,6 +443,54 @@
       font-family: inherit;
       font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    .q6-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q6-answer strong { color: var(--accent); }
+
+    .q6-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q6-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q6-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0.35rem 0 0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .q6-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .q6-legend-swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 0.2rem;
+      display: inline-block;
+    }
+    .q6-legend-highest { background: var(--accent); }
+    .q6-legend-lowest { background: #287c65; }
+    .q6-legend-neutral { background: #99a3b1; }
+    .q6-legend-reference {
+      width: 1.25rem;
+      height: 2px;
+      background: #6f7785;
+      display: inline-block;
     }
 
     .q5-legend {
@@ -567,6 +631,7 @@
     .q4-zero-label { fill: var(--ink); font-size: 11px; font-weight: 700; }
 
     .q5-chart-scroll { overflow-x: auto; }
+    .q6-chart-scroll { overflow-x: auto; }
     .q5-stem-neutral { stroke: #b8c0cc; stroke-width: 3; }
     .q5-stem-fastest { stroke: #287c65; stroke-width: 4; }
     .q5-stem-slowest { stroke: #c56a45; stroke-width: 4; }
@@ -578,6 +643,13 @@
     .q5-dot-slowest { fill: #c56a45; }
     .q5-lollipop { cursor: help; }
     .q5-lollipop:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .q6-bar { cursor: help; }
+    .q6-bar-highest { fill: var(--accent); }
+    .q6-bar-lowest { fill: #287c65; }
+    .q6-bar-neutral { fill: #99a3b1; }
+    .q6-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .q6-reference-line { stroke: #6f7785; stroke-width: 2; stroke-dasharray: 5 4; }
 
     .chart {
       display: block;
@@ -614,6 +686,8 @@
       .q3-chart { min-width: 49rem; }
       .q4-chart { min-width: 46rem; }
       .q5-chart { min-width: 46rem; }
+      .q6-chart { min-width: 58rem; }
+      .q6-section { scroll-margin-top: 9rem; }
     }
 
     @media (max-width: 52rem) {
@@ -641,6 +715,7 @@
               <a href="#q3">Q3</a>
               <a href="#q4">Q4</a>
               <a href="#q5">Q5</a>
+              <a href="#q6">Q6</a>
             </div>
           </div>
           <a href="#explore">Explore</a>
@@ -749,6 +824,21 @@
       </div>
       <div class="q5-chart-scroll">
         <svg id="q5-chart" class="chart q5-chart" role="img" aria-label="Horizontal lollipop chart of median days on market for 11 campus areas"></svg>
+      </div>
+    </section>
+    <section class="q6-section" id="q6" aria-labelledby="q6-title">
+      <h2 id="q6-title">Q6: Effective Property Tax Burden by Campus Area</h2>
+      <p class="q6-answer" id="q6-answer" role="status">Loading effective property tax burden by campus area...</p>
+      <p class="q6-scope" id="q6-scope">Valid price scope: $10,000 to $5,000,000, inclusive. Valid annual taxes must be numeric, greater than $0, and strictly less than 10% of that sale's price. Tax burden is the sum of annual taxes divided by the sum of corresponding sale prices; all street-address rows are retained.</p>
+      <h3 class="q6-chart-title">Effective Property Tax Burden by Campus Area, Highest to Lowest</h3>
+      <div class="q6-legend" aria-label="Chart legend">
+        <span class="q6-legend-item"><span class="q6-legend-swatch q6-legend-highest"></span>Highest burden</span>
+        <span class="q6-legend-item"><span class="q6-legend-swatch q6-legend-lowest"></span>Lowest burden</span>
+        <span class="q6-legend-item"><span class="q6-legend-swatch q6-legend-neutral"></span>Other campus areas</span>
+        <span class="q6-legend-item"><span class="q6-legend-reference"></span>Dataset-wide effective rate</span>
+      </div>
+      <div class="q6-chart-scroll">
+        <svg id="q6-chart" class="chart q6-chart" role="img" aria-label="Horizontal bar chart ranking effective property tax burden for all 11 campus areas"></svg>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
@@ -1247,6 +1337,161 @@
       }, "Days on Market"));
     }
 
+    function renderQ6(validRecords) {
+      const answer = document.querySelector("#q6-answer");
+      const scope = document.querySelector("#q6-scope");
+      const chart = document.querySelector("#q6-chart");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const taxByCampus = new Map();
+
+      for (const record of validRecords) {
+        if (!Number.isFinite(record.tax) || record.tax <= 0 || record.tax >= 0.10 * record.price) continue;
+        if (!taxByCampus.has(record.campus)) {
+          taxByCampus.set(record.campus, { totalTax: 0, totalPrice: 0, count: 0 });
+        }
+        const totals = taxByCampus.get(record.campus);
+        totals.totalTax += record.tax;
+        totals.totalPrice += record.price;
+        totals.count += 1;
+      }
+
+      const items = [...taxByCampus].map(([campus, totals]) => ({
+        campus,
+        ...totals,
+        taxBurden: totals.totalTax / totals.totalPrice
+      })).sort((a, b) => b.taxBurden - a.taxBurden || a.campus.localeCompare(b.campus));
+
+      if (items.length !== 11) {
+        throw new Error(`Expected 11 campus areas for Q6; found ${items.length}.`);
+      }
+
+      const highestBurden = items[0].taxBurden;
+      const lowestBurden = items[items.length - 1].taxBurden;
+      const highest = items.filter(({ taxBurden }) => taxBurden === highestBurden);
+      const lowest = items.filter(({ taxBurden }) => taxBurden === lowestBurden);
+      const validTaxRows = items.reduce((sum, item) => sum + item.count, 0);
+      const totalTax = items.reduce((sum, item) => sum + item.totalTax, 0);
+      const totalPrice = items.reduce((sum, item) => sum + item.totalPrice, 0);
+      const datasetBurden = totalTax / totalPrice;
+      const percentage = (value, digits = 2) => `${(value * 100).toFixed(digits)}%`;
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const describeCampus = (item) =>
+        `<strong>${item.campus}</strong> at <strong>${percentage(item.taxBurden, 6)}</strong> `
+        + `(total annual taxes ${currency.format(item.totalTax)}; total sale price ${currency.format(item.totalPrice)})`;
+
+      answer.innerHTML = `The highest property tax burden${highest.length > 1 ? "s are" : " is"} ${highest.map(describeCampus).join("; ")}. `
+        + `The lowest property tax burden${lowest.length > 1 ? "s are" : " is"} ${lowest.map(describeCampus).join("; ")}. `
+        + `<strong>${validTaxRows.toLocaleString("en-US")} valid tax-filtered sales</strong> were analyzed.`;
+      scope.textContent = `Static full-dataset calculation: ${validTaxRows.toLocaleString("en-US")} sales with a valid numeric tax greater than $0 and strictly below 10% of sale price, within the inclusive $10,000–$5,000,000 price scope. Each campus burden is total annual taxes divided by total sale price; the dataset-wide reference rate uses the same ratio of sums. Page filters do not affect Q6.`;
+
+      const width = 960;
+      const left = 365;
+      const right = 95;
+      const top = 18;
+      const rowHeight = 38;
+      const plotHeight = items.length * rowHeight;
+      const height = top * 2 + plotHeight + 40;
+      const plotWidth = width - left - right;
+      const maxPercent = Math.ceil(highestBurden * 100 / 0.5) * 0.5;
+      const x = (percentValue) => left + (percentValue / maxPercent) * plotWidth;
+
+      chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      chart.replaceChildren();
+
+      for (let step = 0; step <= maxPercent / 0.5; step += 1) {
+        const percentValue = step * 0.5;
+        const gridX = x(percentValue);
+        chart.append(
+          svgNode("line", {
+            x1: gridX,
+            y1: top,
+            x2: gridX,
+            y2: top + plotHeight,
+            class: "grid-line"
+          }),
+          svgNode("text", {
+            x: gridX,
+            y: top + plotHeight + 22,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, `${percentValue.toFixed(1)}%`)
+        );
+      }
+
+      const referenceX = x(datasetBurden * 100);
+      const valueLabels = [];
+
+      items.forEach((item, index) => {
+        const y = top + index * rowHeight;
+        const barEnd = x(item.taxBurden * 100);
+        const isHighest = item.taxBurden === highestBurden;
+        const isLowest = item.taxBurden === lowestBurden;
+        const status = isHighest ? "highest" : isLowest ? "lowest" : "neutral";
+        const bar = svgNode("rect", {
+          x: left,
+          y: y + 6,
+          width: Math.max(0, barEnd - left),
+          height: 24,
+          rx: 4,
+          class: `q6-bar q6-bar-${status}`,
+          tabindex: "0",
+          "aria-label": `${item.campus}: effective tax burden ${percentage(item.taxBurden, 6)}, total annual taxes ${currency.format(item.totalTax)}, total sale volume ${currency.format(item.totalPrice)}, valid sales ${item.count.toLocaleString("en-US")}`
+        });
+        bar.append(svgNode("title", {}, `${item.campus}: ${percentage(item.taxBurden, 6)}`));
+
+        const showTooltip = () => {
+          tooltip.innerHTML = `<strong>${item.campus}</strong><br>Effective Tax Burden: ${percentage(item.taxBurden, 6)}<br>Total Annual Taxes: ${currency.format(item.totalTax)}<br>Total Sale Volume: ${currency.format(item.totalPrice)}<br>Valid Sales Count: ${item.count.toLocaleString("en-US")}`;
+          tooltip.style.display = "block";
+          const rect = bar.getBoundingClientRect();
+          tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+          tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+        };
+        const hideTooltip = () => { tooltip.style.display = "none"; };
+        bar.addEventListener("mouseenter", showTooltip);
+        bar.addEventListener("mousemove", showTooltip);
+        bar.addEventListener("mouseleave", hideTooltip);
+        bar.addEventListener("focus", showTooltip);
+        bar.addEventListener("blur", hideTooltip);
+
+        chart.append(
+          svgNode("text", {
+            x: left - 10,
+            y: y + 22,
+            "text-anchor": "end",
+            class: "chart-label"
+          }, item.campus),
+          bar
+        );
+        valueLabels.push(svgNode("text", {
+          x: Math.min(barEnd + 8, width - 8),
+          y: y + 22,
+          "text-anchor": "start",
+          class: "chart-label"
+        }, percentage(item.taxBurden)));
+      });
+
+      chart.append(
+        svgNode("line", {
+          x1: referenceX,
+          y1: top,
+          x2: referenceX,
+          y2: top + plotHeight,
+          class: "q6-reference-line"
+        }),
+        svgNode("text", {
+          x: referenceX,
+          y: top - 4,
+          "text-anchor": "middle",
+          class: "chart-label"
+        }, `Dataset ${percentage(datasetBurden)}`),
+        ...valueLabels
+      );
+    }
+
     function renderQ4(validRecords) {
       const answer = document.querySelector("#q4-answer");
       const scope = document.querySelector("#q4-scope");
@@ -1598,6 +1843,7 @@
         const stateIndex = headers.indexOf("state");
         const priceIndex = headers.indexOf("sale_price");
         const campusIndex = headers.indexOf("university");
+        const taxIndex = headers.indexOf("tax_annual_amount");
         const saleDateIndex = headers.indexOf("sale_date");
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
@@ -1605,6 +1851,7 @@
           city: row[cityIndex],
           state: row[stateIndex],
           price: Number(row[priceIndex]),
+          tax: Number(row[taxIndex]),
           campus: row[campusIndex],
           saleDate: row[saleDateIndex],
           listDate: row[listDateIndex],
@@ -1627,12 +1874,14 @@
         renderQ3(records, validPriceScope);
         renderQ4(validPriceScope);
         renderQ5(validPriceScope);
+        renderQ6(validPriceScope);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q3-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q4-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q5-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q6-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
