@@ -42,14 +42,14 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      border-bottom: 1px solid var(--line);
-      background: white;
-      box-shadow: 0 0.25rem 0.75rem rgb(23 32 51 / 0.08);
+      border-bottom: 1px solid rgb(255 255 255 / 0.16);
+      background: #13294b;
+      box-shadow: 0 0.25rem 0.75rem rgb(19 41 75 / 0.22);
     }
 
     @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
       .site-header {
-        background: rgb(255 255 255 / 0.88);
+        background: rgb(19 41 75 / 0.96);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
       }
@@ -69,7 +69,7 @@
     }
 
     .site-name {
-      color: var(--ink);
+      color: white;
       font-size: 0.95rem;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -85,14 +85,14 @@
     }
 
     .section-nav a {
-      color: var(--muted);
+      color: #dce5f1;
       font-size: 0.875rem;
       font-weight: 500;
       text-decoration: none;
     }
 
     .section-nav a:hover,
-    .section-nav a:focus-visible { color: var(--accent); }
+    .section-nav a:focus-visible { color: white; }
 
     .questions-nav-item {
       position: relative;
@@ -152,13 +152,13 @@
     }
 
     .hero-shell {
-      border-bottom: 1px solid var(--line);
-      background: white;
+      border-bottom: 1px solid #13294b;
+      background: #13294b;
     }
 
     .eyebrow {
       margin: 0 0 0.75rem;
-      color: var(--accent);
+      color: #dbe6f3;
       font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.12em;
@@ -168,6 +168,7 @@
     h1 {
       max-width: 62rem;
       margin: 0 0 0.85rem;
+      color: white;
       font-family: var(--font-display);
       font-size: clamp(2.5rem, 6vw, 4.5rem);
       line-height: 1.05;
@@ -177,7 +178,7 @@
     .subtitle {
       max-width: 58rem;
       margin: 0 0 2rem;
-      color: var(--muted);
+      color: #dbe6f3;
       font-size: clamp(1rem, 2vw, 1.125rem);
     }
 
@@ -411,6 +412,31 @@
       scroll-margin-top: 7rem;
     }
 
+    .q7-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+      scroll-margin-top: 7rem;
+    }
+
+    .interactive-questions-divider {
+      margin: 2.25rem 0 0.25rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1.25rem;
+      text-align: center;
+    }
+
+    .interactive-questions-divider h2 {
+      margin: 0;
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      letter-spacing: 0.01em;
+    }
+
     .q5-section h2 {
       margin: 0;
       font-family: var(--font-display);
@@ -418,6 +444,12 @@
     }
 
     .q6-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
+    .q7-section h2 {
       margin: 0;
       font-family: var(--font-display);
       font-size: 1.5rem;
@@ -466,6 +498,75 @@
       font-size: 1.05rem;
       font-weight: 700;
     }
+
+    .q7-control-row {
+      display: flex;
+      align-items: end;
+      gap: 0.75rem;
+      margin: 0.9rem 0 0.25rem;
+    }
+
+    .q7-control-row label {
+      display: grid;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .q7-control-row select {
+      min-width: 10rem;
+      height: 2.5rem;
+      border: 1px solid #bdc5d2;
+      border-radius: 0.45rem;
+      background: white;
+      color: var(--ink);
+      padding: 0.4rem 2rem 0.4rem 0.65rem;
+      font: 600 0.95rem var(--font-body);
+    }
+
+    .q7-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q7-answer strong { color: var(--accent); }
+
+    .q7-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q7-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q7-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0.35rem 0 0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .q7-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .q7-legend-swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 0.2rem;
+      display: inline-block;
+    }
+    .q7-legend-winner { background: var(--accent); }
+    .q7-legend-neutral { background: #99a3b1; }
 
     .q6-legend {
       display: flex;
@@ -632,6 +733,7 @@
 
     .q5-chart-scroll { overflow-x: auto; }
     .q6-chart-scroll { overflow-x: auto; }
+    .q7-chart-scroll { overflow-x: auto; }
     .q5-stem-neutral { stroke: #b8c0cc; stroke-width: 3; }
     .q5-stem-fastest { stroke: #287c65; stroke-width: 4; }
     .q5-stem-slowest { stroke: #c56a45; stroke-width: 4; }
@@ -650,6 +752,44 @@
     .q6-bar-neutral { fill: #99a3b1; }
     .q6-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     .q6-reference-line { stroke: #6f7785; stroke-width: 2; stroke-dasharray: 5 4; }
+
+    .q7-bar { cursor: help; }
+    .q7-bar-winner { fill: var(--accent); }
+    .q7-bar-neutral { fill: #99a3b1; }
+    .q7-bar-zero { fill: #dfe3eb; }
+    .q7-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .q7-breakdown {
+      margin-top: 1.25rem;
+      overflow-x: auto;
+    }
+
+    .q7-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q7-table th,
+    .q7-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.65rem;
+      text-align: right;
+    }
+
+    .q7-table th:first-child,
+    .q7-table td:first-child { text-align: left; }
+
+    .q7-table th {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .q7-table tr:last-child td { border-bottom: 0; }
+    .q7-table .q7-table-winner td:first-child { color: var(--accent); font-weight: 700; }
 
     .chart {
       display: block;
@@ -687,7 +827,9 @@
       .q4-chart { min-width: 46rem; }
       .q5-chart { min-width: 46rem; }
       .q6-chart { min-width: 58rem; }
+      .q7-chart { min-width: 58rem; }
       .q6-section { scroll-margin-top: 9rem; }
+      .q7-section { scroll-margin-top: 9rem; }
     }
 
     @media (max-width: 52rem) {
@@ -716,6 +858,7 @@
               <a href="#q4">Q4</a>
               <a href="#q5">Q5</a>
               <a href="#q6">Q6</a>
+              <a href="#q7">Q7</a>
             </div>
           </div>
           <a href="#explore">Explore</a>
@@ -839,6 +982,35 @@
       </div>
       <div class="q6-chart-scroll">
         <svg id="q6-chart" class="chart q6-chart" role="img" aria-label="Horizontal bar chart ranking effective property tax burden for all 11 campus areas"></svg>
+      </div>
+    </section>
+    <div class="interactive-questions-divider" aria-label="Interactive questions">
+      <h2>Interactive Questions</h2>
+    </div>
+    <section class="q7-section" id="q7" aria-labelledby="q7-title">
+      <h2 id="q7-title">Q7: Lowest Median Sale Price City by Exact Bedroom Count</h2>
+      <div class="q7-control-row">
+        <label for="q7-bedrooms">Bedrooms
+          <select id="q7-bedrooms" aria-label="Select exact bedroom count"></select>
+        </label>
+      </div>
+      <p class="q7-answer" id="q7-answer" role="status" aria-live="polite">Loading exact-bedroom city comparison...</p>
+      <p class="q7-scope" id="q7-scope">Valid price scope: $10,000 to $5,000,000, inclusive. Bedroom matching is exact and numeric; blank or non-numeric bedroom values are excluded. Street addresses are not deduplicated.</p>
+      <h3 class="q7-chart-title" id="q7-chart-title">Median Sale Price by City for 3 Bedrooms</h3>
+      <div class="q7-legend" aria-label="Chart legend">
+        <span class="q7-legend-item"><span class="q7-legend-swatch q7-legend-winner"></span>Lowest median price</span>
+        <span class="q7-legend-item"><span class="q7-legend-swatch q7-legend-neutral"></span>Other cities with sales</span>
+      </div>
+      <div class="q7-chart-scroll">
+        <svg id="q7-chart" class="chart q7-chart" role="img" aria-label="Horizontal bar chart ranking median sale prices for cities with exact bedroom matches"></svg>
+      </div>
+      <div class="q7-breakdown">
+        <table class="q7-table" aria-label="All 18 cities and their exact-bedroom median sale prices">
+          <thead>
+            <tr><th>City</th><th>Median Sale Price</th><th>Sales Count</th></tr>
+          </thead>
+          <tbody id="q7-table-body"></tbody>
+        </table>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
@@ -1492,6 +1664,216 @@
       );
     }
 
+    function renderQ7(validRecords) {
+      const answer = document.querySelector("#q7-answer");
+      const scope = document.querySelector("#q7-scope");
+      const chart = document.querySelector("#q7-chart");
+      const chartTitle = document.querySelector("#q7-chart-title");
+      const select = document.querySelector("#q7-bedrooms");
+      const tableBody = document.querySelector("#q7-table-body");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const cityLabels = [...new Set(validRecords.map(({ city, state }) => `${city}, ${state}`))]
+        .sort((a, b) => a.localeCompare(b));
+      const bedroomCounts = new Map();
+
+      for (const record of validRecords) {
+        if (record.bedrooms === null) continue;
+        bedroomCounts.set(record.bedrooms, (bedroomCounts.get(record.bedrooms) || 0) + 1);
+      }
+
+      const availableBedrooms = [...bedroomCounts.keys()].sort((a, b) => a - b);
+      select.replaceChildren();
+      for (const bedrooms of availableBedrooms) {
+        const option = document.createElement("option");
+        option.value = String(bedrooms);
+        option.textContent = `${bedrooms} ${bedrooms === 1 ? "bedroom" : "bedrooms"}`;
+        select.append(option);
+      }
+
+      const update = () => {
+        const selectedBedrooms = Number(select.value);
+        const pricesByCity = new Map(cityLabels.map((city) => [city, []]));
+        let totalMatchingSales = 0;
+
+        for (const record of validRecords) {
+          if (record.bedrooms !== selectedBedrooms) continue;
+          const city = `${record.city}, ${record.state}`;
+          pricesByCity.get(city).push(record.price);
+          totalMatchingSales += 1;
+        }
+
+        const items = cityLabels.map((city) => {
+          const prices = pricesByCity.get(city);
+          return {
+            city,
+            median: prices.length ? median(prices) : null,
+            count: prices.length
+          };
+        });
+        const matchingItems = items.filter(({ count }) => count > 0);
+        matchingItems.sort((a, b) =>
+          (a.median - b.median) || a.city.localeCompare(b.city)
+        );
+
+        const lowestMedian = matchingItems.length ? matchingItems[0].median : null;
+        const winners = lowestMedian === null
+          ? []
+          : matchingItems.filter(({ median: cityMedian }) => cityMedian === lowestMedian);
+        const bedroomLabel = `${selectedBedrooms} ${selectedBedrooms === 1 ? "bedroom" : "bedrooms"}`;
+
+        chartTitle.textContent = `Median Sale Price by City for ${bedroomLabel}`;
+        if (!matchingItems.length) {
+          answer.innerHTML =
+            `For <strong>${bedroomLabel}</strong>, no cities have matching sales. `
+            + `The total matching sale count across all 18 cities is <strong>0</strong>.`;
+        } else {
+          const winnerText = winners.map(({ city }) => `<strong>${city}</strong>`).join(" and ");
+          const winnerCounts = winners.map(({ count }) =>
+            `${count.toLocaleString("en-US")} ${count === 1 ? "sale" : "sales"}`
+          ).join(" and ");
+          const matchingSalesLabel =
+            `${totalMatchingSales.toLocaleString("en-US")} total matching ${totalMatchingSales === 1 ? "sale" : "sales"}`;
+          answer.innerHTML =
+            `For <strong>${bedroomLabel}</strong>, the lowest median sale price${winners.length > 1 ? " is tied among" : " is"} ${winnerText} `
+            + `at <strong>${currency.format(lowestMedian)}</strong>, with ${winnerCounts}. `
+            + `There ${totalMatchingSales === 1 ? "is" : "are"} <strong>${matchingSalesLabel}</strong> across all 18 cities.`;
+        }
+        scope.textContent =
+          `Live exact-bedroom calculation: ${totalMatchingSales.toLocaleString("en-US")} valid-price sales have exactly ${selectedBedrooms} numeric bedrooms. `
+          + `Valid price scope is $10,000 to $5,000,000, inclusive. Each city median uses all matching rows, with no address deduplication.`;
+
+        tableBody.replaceChildren();
+        const tableItems = [...matchingItems, ...items.filter(({ count }) => count === 0)]
+          .sort((a, b) => a.city.localeCompare(b.city));
+        for (const item of tableItems) {
+          const row = document.createElement("tr");
+          if (winners.some(({ city }) => city === item.city)) row.className = "q7-table-winner";
+          const cityCell = document.createElement("td");
+          const medianCell = document.createElement("td");
+          const countCell = document.createElement("td");
+          cityCell.textContent = item.city;
+          medianCell.textContent = item.median === null ? "N/A" : currency.format(item.median);
+          countCell.textContent = item.count.toLocaleString("en-US");
+          row.append(cityCell, medianCell, countCell);
+          tableBody.append(row);
+        }
+
+        chart.replaceChildren();
+        if (!matchingItems.length) {
+          chart.setAttribute("viewBox", "0 0 960 100");
+          chart.append(svgNode("text", {
+            x: 480,
+            y: 52,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, `No cities have exact matches for ${bedroomLabel}.`));
+          return;
+        }
+
+        const width = 960;
+        const left = 205;
+        const right = 155;
+        const top = 18;
+        const rowHeight = 38;
+        const plotHeight = matchingItems.length * rowHeight;
+        const height = top * 2 + plotHeight + 40;
+        const plotWidth = width - left - right;
+        const maxMedian = Math.max(...matchingItems.map(({ median: cityMedian }) => cityMedian));
+        const axisMax = Math.ceil(maxMedian / 100000) * 100000;
+        const x = (value) => left + (value / axisMax) * plotWidth;
+
+        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        chart.setAttribute("aria-label",
+          `Horizontal bar chart of median sale prices for 18 cities with exact matches for ${bedroomLabel}`);
+
+        for (let step = 0; step <= 5; step += 1) {
+          const value = axisMax * step / 5;
+          const gridX = x(value);
+          chart.append(
+            svgNode("line", {
+              x1: gridX,
+              y1: top,
+              x2: gridX,
+              y2: top + plotHeight,
+              class: "grid-line"
+            }),
+            svgNode("text", {
+              x: gridX,
+              y: top + plotHeight + 22,
+              "text-anchor": "middle",
+              class: "chart-label"
+            }, compactCurrency(value))
+          );
+        }
+
+        matchingItems.forEach((item, index) => {
+          const y = top + index * rowHeight;
+          const isWinner = item.median === lowestMedian;
+          const barEnd = x(item.median);
+          const bar = svgNode("rect", {
+            x: left,
+            y: y + 6,
+            width: Math.max(0, barEnd - left),
+            height: 24,
+            rx: 4,
+            class: `q7-bar ${isWinner ? "q7-bar-winner" : "q7-bar-neutral"}`,
+            tabindex: "0",
+            "aria-label": `${item.city}: median sale price ${currency.format(item.median)}, ${item.count} sales, ${bedroomLabel}`
+          });
+          bar.append(svgNode("title", {},
+            `${item.city}: ${currency.format(item.median)} (n=${item.count})`));
+
+          const showTooltip = () => {
+            tooltip.innerHTML =
+              `<strong>${item.city}</strong><br>Median Sale Price: ${currency.format(item.median)}`
+              + `<br>Sale Count: ${item.count.toLocaleString("en-US")}<br>Bedroom Count: ${selectedBedrooms}`;
+            tooltip.style.display = "block";
+            const rect = bar.getBoundingClientRect();
+            tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+            tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+          };
+          const hideTooltip = () => { tooltip.style.display = "none"; };
+          bar.addEventListener("mouseenter", showTooltip);
+          bar.addEventListener("mousemove", showTooltip);
+          bar.addEventListener("mouseleave", hideTooltip);
+          bar.addEventListener("focus", showTooltip);
+          bar.addEventListener("blur", hideTooltip);
+
+          chart.append(
+            svgNode("text", {
+              x: left - 10,
+              y: y + 22,
+              "text-anchor": "end",
+              class: "chart-label"
+            }, item.city),
+            bar,
+            svgNode("text", {
+              x: Math.min(barEnd + 8, width - 8),
+              y: y + 22,
+              "text-anchor": "start",
+              class: "chart-label"
+            }, `${currency.format(item.median)} (n=${item.count})`)
+          );
+        });
+
+        chart.append(svgNode("text", {
+          x: left,
+          y: height - 2,
+          "text-anchor": "start",
+          class: "chart-label"
+        }, "Median Sale Price"));
+      };
+
+      if (availableBedrooms.includes(3)) select.value = "3";
+      select.addEventListener("change", update);
+      update();
+    }
+
     function renderQ4(validRecords) {
       const answer = document.querySelector("#q4-answer");
       const scope = document.querySelector("#q4-scope");
@@ -1847,6 +2229,7 @@
         const saleDateIndex = headers.indexOf("sale_date");
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
+        const bedroomsIndex = headers.indexOf("beds");
         const records = rows.map((row) => ({
           city: row[cityIndex],
           state: row[stateIndex],
@@ -1855,7 +2238,13 @@
           campus: row[campusIndex],
           saleDate: row[saleDateIndex],
           listDate: row[listDateIndex],
-          contractDate: row[contractDateIndex]
+          contractDate: row[contractDateIndex],
+          bedrooms: (() => {
+            const value = row[bedroomsIndex].trim();
+            if (!value) return null;
+            const numeric = Number(value);
+            return Number.isInteger(numeric) ? numeric : null;
+          })()
         }));
         const validPriceScope = records.filter(({ price }) =>
           Number.isFinite(price) && price >= 10000 && price <= 5000000
@@ -1875,6 +2264,7 @@
         renderQ4(validPriceScope);
         renderQ5(validPriceScope);
         renderQ6(validPriceScope);
+        renderQ7(validPriceScope);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
@@ -1882,6 +2272,7 @@
         document.querySelector("#q4-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q5-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q6-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q7-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
