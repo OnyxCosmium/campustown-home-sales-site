@@ -487,6 +487,91 @@
       font-size: 1.5rem;
     }
 
+    .q10-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+      scroll-margin-top: 7rem;
+    }
+
+    .q10-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
+    .q10-control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 0.75rem;
+      margin: 0.9rem 0 0.25rem;
+    }
+
+    .q10-control-row label {
+      display: grid;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .q10-control-row select,
+    .q10-control-row input {
+      min-width: 12rem;
+      height: 2.5rem;
+      border: 1px solid #bdc5d2;
+      border-radius: 0.45rem;
+      background: white;
+      color: var(--ink);
+      padding: 0.4rem 0.65rem;
+      font: 600 0.95rem var(--font-body);
+    }
+
+    .q10-control-row input { min-width: 10rem; }
+
+    .q10-validation {
+      min-height: 1.2em;
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .q10-answer {
+      max-width: 60rem;
+      margin: 0.6rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .q10-answer strong { color: var(--accent); }
+
+    .q10-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q10-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q10-chart-scroll { overflow-x: auto; }
+    .q10-chart { min-width: 48rem; }
+    .q10-bin { fill: var(--accent); opacity: 0.82; cursor: help; }
+    .q10-bin:hover,
+    .q10-bin:focus { opacity: 1; stroke: var(--ink); stroke-width: 2; }
+    .q10-median-line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
+
     .q5-answer {
       max-width: 56rem;
       margin: 0.5rem 0 0.25rem;
@@ -1078,6 +1163,7 @@
       .q7-section { scroll-margin-top: 9rem; }
       .q8-section { scroll-margin-top: 9rem; }
       .q9-section { scroll-margin-top: 9rem; }
+      .q10-section { scroll-margin-top: 9rem; }
     }
 
     @media (max-width: 52rem) {
@@ -1109,6 +1195,7 @@
               <a href="#q7">Q7</a>
               <a href="#q8">Q8</a>
               <a href="#q9">Q9</a>
+              <a href="#q10">Q10</a>
             </div>
           </div>
           <a href="#explore">Explore</a>
@@ -1319,6 +1406,33 @@
       </div>
       <div class="q9-chart-scroll">
         <svg id="q9-chart" class="chart q9-chart" role="img" aria-label="Vertical column chart of monthly home sales counts from January through December"></svg>
+      </div>
+    </section>
+    <section class="q10-section" id="q10" aria-labelledby="q10-title">
+      <h2 id="q10-title">Q10: Proximity to Campus by Budget &amp; Bedroom Requirements</h2>
+      <div class="q10-control-row">
+        <label for="q10-campus">Campus Area
+          <select id="q10-campus" aria-label="Select campus area"></select>
+        </label>
+        <label for="q10-budget">Max Budget ($)
+          <input id="q10-budget" type="number" min="10000" max="5000000" step="10000" value="400000" inputmode="numeric">
+        </label>
+        <label for="q10-bedrooms">Minimum Bedrooms
+          <select id="q10-bedrooms" aria-label="Select minimum bedrooms">
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3" selected>3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+          </select>
+        </label>
+      </div>
+      <p class="q10-validation" id="q10-validation" aria-live="polite"></p>
+      <p class="q10-answer" id="q10-answer" role="status" aria-live="polite">Loading campus proximity results...</p>
+      <p class="q10-scope" id="q10-scope">Valid price scope: $10,000 to $5,000,000, inclusive. Rows with blank or non-numeric bedrooms or miles_to_campus are excluded. Street addresses are not deduplicated.</p>
+      <h3 class="q10-chart-title" id="q10-chart-title">Distance to Campus Distribution</h3>
+      <div class="q10-chart-scroll">
+        <svg id="q10-chart" class="chart q10-chart" role="img" aria-label="Histogram of distances to campus for matching home sales with a median distance marker"></svg>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
@@ -2961,6 +3075,261 @@
       update();
     }
 
+    function renderQ10(validPriceScope) {
+      const campusSelect = document.querySelector("#q10-campus");
+      const budgetInput = document.querySelector("#q10-budget");
+      const bedroomsSelect = document.querySelector("#q10-bedrooms");
+      const validation = document.querySelector("#q10-validation");
+      const answer = document.querySelector("#q10-answer");
+      const chartTitle = document.querySelector("#q10-chart-title");
+      const chart = document.querySelector("#q10-chart");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const campuses = [...new Set(validPriceScope.map(({ campus }) => campus))]
+        .sort((a, b) => a.localeCompare(b));
+
+      for (const campus of campuses) {
+        campusSelect.append(new Option(campus, campus));
+      }
+      if (campuses.includes("University of Illinois Urbana-Champaign")) {
+        campusSelect.value = "University of Illinois Urbana-Champaign";
+      } else if (campuses.length) {
+        campusSelect.value = campuses[0];
+      }
+
+      const update = () => {
+        const selectedCampus = campusSelect.value;
+        const minimumBedrooms = Number(bedroomsSelect.value);
+        const rawBudgetText = budgetInput.value.trim();
+        const rawBudget = Number(rawBudgetText);
+        let maxBudget = rawBudget;
+
+        if (!rawBudgetText || !Number.isFinite(rawBudget)) {
+          maxBudget = 10000;
+          validation.textContent = `Enter a budget from $10,000 to $5,000,000. The calculation currently uses ${currency.format(maxBudget)}.`;
+        } else if (rawBudget < 10000) {
+          maxBudget = 10000;
+          validation.textContent = `The budget is below $10,000; the calculation uses the $10,000 minimum.`;
+        } else if (rawBudget > 5000000) {
+          maxBudget = 5000000;
+          validation.textContent = `The budget is capped at ${currency.format(maxBudget)}.`;
+        } else {
+          validation.textContent = "";
+        }
+
+        const matching = validPriceScope.filter((record) =>
+          record.campus === selectedCampus
+          && record.price <= maxBudget
+          && Number.isFinite(record.bedrooms)
+          && record.bedrooms >= minimumBedrooms
+          && Number.isFinite(record.milesToCampus)
+        );
+        const distances = matching.map(({ milesToCampus }) => milesToCampus);
+        const salePrices = matching.map(({ price }) => price);
+        const count = matching.length;
+        const medianDistance = count ? median(distances) : null;
+        const lowerDistance = count ? percentile(distances, 0.25) : null;
+        const upperDistance = count ? percentile(distances, 0.75) : null;
+        const medianPrice = count ? median(salePrices) : null;
+        const distanceText = (value) => `${value.toFixed(2)} miles`;
+        const campusName = selectedCampus || "No campus area available";
+
+        answer.replaceChildren();
+        const appendStrong = (text) => {
+          const strong = document.createElement("strong");
+          strong.textContent = text;
+          answer.append(strong);
+        };
+        answer.append("Campus Area: ");
+        appendStrong(campusName);
+        answer.append(" · Max Budget: ");
+        appendStrong(currency.format(maxBudget));
+        answer.append(" · Minimum Bedrooms: ");
+        appendStrong(`${minimumBedrooms}+`);
+        answer.append(" · Matching Sales: ");
+        appendStrong(count
+          ? `${count.toLocaleString("en-US")} ${count === 1 ? "home" : "homes"}`
+          : "0 matching sales");
+        answer.append(" · Median miles_to_campus: ");
+        appendStrong(count ? distanceText(medianDistance) : "N/A");
+        answer.append(" · 25th–75th percentile distance range: ");
+        appendStrong(count
+          ? `${distanceText(lowerDistance)}–${distanceText(upperDistance)}`
+          : "N/A");
+
+        chartTitle.textContent =
+          `Distance to Campus: ${campusName} · Up to ${currency.format(maxBudget)} · ${minimumBedrooms}+ Bedrooms`;
+
+        const axisDistance = Math.max(6, Math.ceil(Math.max(...distances, 0)));
+        const bins = [
+          { start: 0, end: 0.5, label: "0–0.5 mi" },
+          { start: 0.5, end: 1, label: "0.5–1 mi" },
+          { start: 1, end: 2, label: "1–2 mi" },
+          { start: 2, end: 3, label: "2–3 mi" },
+          { start: 3, end: 5, label: "3–5 mi" },
+          { start: 5, end: axisDistance, label: "5+ mi" }
+        ];
+        const binCounts = Array(bins.length).fill(0);
+        for (const distance of distances) {
+          const index = distance < 0.5 ? 0
+            : distance < 1 ? 1
+              : distance < 2 ? 2
+                : distance < 3 ? 3
+                  : distance < 5 ? 4
+                    : 5;
+          binCounts[index] += 1;
+        }
+
+        const width = 960;
+        const height = 430;
+        const left = 64;
+        const right = 24;
+        const top = 38;
+        const bottom = 78;
+        const plotWidth = width - left - right;
+        const plotHeight = height - top - bottom;
+        const maxCount = Math.max(...binCounts, 0);
+        const axisCount = Math.max(4, Math.ceil(maxCount / 4) * 4);
+        const x = (distance) => left + distance / axisDistance * plotWidth;
+        const y = (value) => top + plotHeight - value / axisCount * plotHeight;
+
+        chart.replaceChildren();
+        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        chart.setAttribute("aria-label",
+          `Distance histogram for ${campusName}, up to ${currency.format(maxBudget)}, with at least ${minimumBedrooms} bedrooms`);
+
+        for (let step = 0; step <= 4; step += 1) {
+          const value = axisCount * step / 4;
+          const gridY = y(value);
+          chart.append(
+            svgNode("line", {
+              x1: left,
+              y1: gridY,
+              x2: width - right,
+              y2: gridY,
+              class: "grid-line"
+            }),
+            svgNode("text", {
+              x: left - 10,
+              y: gridY + 4,
+              "text-anchor": "end",
+              class: "chart-label"
+            }, String(Math.round(value)))
+          );
+        }
+
+        chart.append(svgNode("text", {
+          x: 16,
+          y: top + plotHeight / 2,
+          "text-anchor": "middle",
+          transform: `rotate(-90 16 ${top + plotHeight / 2})`,
+          class: "chart-label"
+        }, "Matching Sales"));
+
+        bins.forEach((bin, index) => {
+          const countInBin = binCounts[index];
+          const barY = y(countInBin);
+          const barHeight = countInBin ? top + plotHeight - barY : 1;
+          const barX = x(bin.start) + 4;
+          const barWidth = Math.max(1, x(bin.end) - x(bin.start) - 8);
+          const bar = svgNode("rect", {
+            x: barX,
+            y: countInBin ? barY : top + plotHeight - 1,
+            width: barWidth,
+            height: barHeight,
+            rx: 4,
+            class: "q10-bin",
+            tabindex: "0",
+            "aria-label": `${bin.label}: ${countInBin} homes; matching subset ${count} homes; median distance ${count ? distanceText(medianDistance) : "N/A"}; median sale price ${count ? currency.format(medianPrice) : "N/A"}`
+          });
+          bar.append(svgNode("title", {},
+            `${bin.label}: ${countInBin} homes in bracket; ${count} matching homes overall`));
+
+          const showTooltip = (event) => {
+            tooltip.replaceChildren();
+            const heading = document.createElement("strong");
+            heading.textContent = `${campusName} · ${bin.label}`;
+            tooltip.append(heading);
+            const details = [
+              `Homes in distance bracket: ${countInBin.toLocaleString("en-US")}`,
+              `Median distance: ${count ? distanceText(medianDistance) : "N/A"}`,
+              `Matching sale count: ${count.toLocaleString("en-US")}`,
+              `Median sale price: ${count ? currency.format(medianPrice) : "N/A"}`
+            ];
+            for (const detail of details) {
+              tooltip.append(document.createElement("br"), document.createTextNode(detail));
+            }
+            tooltip.style.display = "block";
+            const rect = event.currentTarget.getBoundingClientRect();
+            tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+            tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+          };
+          const hideTooltip = () => { tooltip.style.display = "none"; };
+          bar.addEventListener("mouseenter", showTooltip);
+          bar.addEventListener("mousemove", showTooltip);
+          bar.addEventListener("mouseleave", hideTooltip);
+          bar.addEventListener("focus", showTooltip);
+          bar.addEventListener("blur", hideTooltip);
+          chart.append(
+            bar,
+            svgNode("text", {
+              x: (x(bin.start) + x(bin.end)) / 2,
+              y: height - 48,
+              "text-anchor": "middle",
+              class: "chart-label"
+            }, bin.label)
+          );
+        });
+
+        if (!count) {
+          chart.setAttribute("aria-label",
+            `Distance histogram for ${campusName}: 0 matching sales; median distance N/A`);
+          chart.append(svgNode("text", {
+            x: left + plotWidth / 2,
+            y: top + plotHeight / 2,
+            "text-anchor": "middle",
+            class: "chart-label",
+            "font-weight": "700"
+          }, "0 matching sales · Median distance: N/A"));
+        } else {
+          const medianX = x(medianDistance);
+          chart.append(
+            svgNode("line", {
+              x1: medianX,
+              y1: top,
+              x2: medianX,
+              y2: top + plotHeight,
+              class: "q10-median-line"
+            }),
+            svgNode("text", {
+              x: Math.max(left + 54, Math.min(width - right - 54, medianX)),
+              y: top - 12,
+              "text-anchor": "middle",
+              class: "chart-label",
+              "font-weight": "700",
+              fill: "var(--ink)"
+            }, `Median ${medianDistance.toFixed(2)} mi`)
+          );
+        }
+
+        chart.append(svgNode("text", {
+          x: left + plotWidth / 2,
+          y: height - 8,
+          "text-anchor": "middle",
+          class: "chart-label"
+        }, "Distance to Campus (miles)"));
+      };
+
+      campusSelect.addEventListener("change", update);
+      budgetInput.addEventListener("input", update);
+      bedroomsSelect.addEventListener("change", update);
+      update();
+    }
+
     async function loadQ1() {
       try {
         const response = await fetch("data/college_town_home_sales.csv");
@@ -2977,6 +3346,7 @@
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
         const bedroomsIndex = headers.indexOf("beds");
+        const milesToCampusIndex = headers.indexOf("miles_to_campus");
         const records = rows.map((row) => ({
           city: row[cityIndex],
           state: row[stateIndex],
@@ -2991,6 +3361,12 @@
             if (!value) return null;
             const numeric = Number(value);
             return Number.isInteger(numeric) ? numeric : null;
+          })(),
+          milesToCampus: (() => {
+            const value = row[milesToCampusIndex].trim();
+            if (!value) return null;
+            const numeric = Number(value);
+            return Number.isFinite(numeric) ? numeric : null;
           })()
         }));
         const validPriceScope = records.filter(({ price }) =>
@@ -3014,6 +3390,7 @@
         renderQ7(validPriceScope);
         renderQ8(records);
         renderQ9(records);
+        renderQ10(validPriceScope);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
@@ -3024,6 +3401,7 @@
         document.querySelector("#q7-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q8-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q9-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q10-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";

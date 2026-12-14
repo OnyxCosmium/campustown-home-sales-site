@@ -80,6 +80,12 @@ The third and last is the home size vs the sale price, which should be a scatter
 - **Asked:** "Add a clean, editorial hero header to the top of `index.html` above the Q1 section that introduces the project and displays four dataset-level summary stats."
 - **Agent produced:** Added section navigation, an editorial title and introduction, Google Fonts typography, and a responsive four-stat strip computed from the full CSV.
 - **Checked or changed:** Summary stats are derived from all rows and the inclusive valid-price scope, independently of page filters.
+
+## 2026-12-14: Adding Interactive Q10 Campus Proximity
+
+- **Asked:** "Add Question 10 (Q10) directly below the Q9 section on `index.html`."
+- **Agent produced:** Added independent campus, maximum-budget, and minimum-bedroom controls; a live multi-criteria proximity summary; and a distance histogram with an exact median marker and subset tooltips.
+- **Checked or changed:** Verified the default result against the CSV (2,601 Illinois matches; median 2.80 miles; 25th–75th percentile 2.00–3.40 miles), all 11 campus options, budget clamping, and the zero-match chart state. Browser testing caught and corrected the initial zero-match wording so it explicitly says “0 matching sales” and “N/A”.
 ```
 
 ## 2026-12-13: Adding Q2 Mean-to-Median Price Gap
