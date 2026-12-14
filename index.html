@@ -471,6 +471,22 @@
       font-size: 1.5rem;
     }
 
+    .q9-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+      scroll-margin-top: 7rem;
+    }
+
+    .q9-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
     .q5-answer {
       max-width: 56rem;
       margin: 0.5rem 0 0.25rem;
@@ -912,6 +928,7 @@
     .q8-legend-neutral { background: #99a3b1; }
 
     .q8-chart { min-width: 58rem; }
+    .q9-chart { min-width: 48rem; }
     .q8-bar { cursor: help; }
     .q8-bar-winner { fill: var(--accent); }
     .q8-bar-neutral { fill: #99a3b1; }
@@ -940,6 +957,84 @@
     }
     .q8-table tr:last-child td { border-bottom: 0; }
     .q8-table .q8-table-winner td:first-child { color: var(--accent); font-weight: 700; }
+
+    .q9-control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 0.75rem;
+      margin: 0.9rem 0 0.25rem;
+    }
+
+    .q9-control-row label {
+      display: grid;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .q9-control-row select {
+      min-width: 12rem;
+      height: 2.5rem;
+      border: 1px solid #bdc5d2;
+      border-radius: 0.45rem;
+      background: white;
+      color: var(--ink);
+      padding: 0.4rem 2rem 0.4rem 0.65rem;
+      font: 600 0.95rem var(--font-body);
+    }
+
+    .q9-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q9-answer strong { color: var(--accent); }
+
+    .q9-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q9-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q9-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0.35rem 0 0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .q9-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .q9-legend-swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 0.2rem;
+      display: inline-block;
+    }
+    .q9-legend-winner { background: var(--accent); }
+    .q9-legend-neutral { background: #99a3b1; }
+
+    .q9-chart-scroll { overflow-x: auto; }
+    .q9-chart { min-width: 48rem; }
+    .q9-bar { cursor: help; }
+    .q9-bar-winner { fill: var(--accent); }
+    .q9-bar-neutral { fill: #99a3b1; }
+    .q9-bar-zero { fill: #dfe3eb; }
+    .q9-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
     .chart {
       display: block;
@@ -982,6 +1077,7 @@
       .q6-section { scroll-margin-top: 9rem; }
       .q7-section { scroll-margin-top: 9rem; }
       .q8-section { scroll-margin-top: 9rem; }
+      .q9-section { scroll-margin-top: 9rem; }
     }
 
     @media (max-width: 52rem) {
@@ -1012,6 +1108,7 @@
               <a href="#q6">Q6</a>
               <a href="#q7">Q7</a>
               <a href="#q8">Q8</a>
+              <a href="#q9">Q9</a>
             </div>
           </div>
           <a href="#explore">Explore</a>
@@ -1200,6 +1297,28 @@
           </thead>
           <tbody id="q8-table-body"></tbody>
         </table>
+      </div>
+    </section>
+    <section class="q9-section" id="q9" aria-labelledby="q9-title">
+      <h2 id="q9-title">Q9: Monthly Home Sales Seasonality by City &amp; Year (All Rows)</h2>
+      <div class="q9-control-row">
+        <label for="q9-city">City
+          <select id="q9-city" aria-label="Select city"></select>
+        </label>
+        <label for="q9-year">Year
+          <select id="q9-year" aria-label="Select sale year"></select>
+        </label>
+      </div>
+      <p class="q9-answer" id="q9-answer" role="status" aria-live="polite">Loading monthly home sales seasonality...</p>
+      <p class="q9-scope" id="q9-scope">All rows with a valid, parseable sale_date are included. No sale-price filter is applied.</p>
+      <h3 class="q9-chart-title" id="q9-chart-title">Monthly Home Sales</h3>
+      <div class="q9-legend" aria-label="Chart legend">
+        <span class="q9-legend-item"><span class="q9-legend-swatch q9-legend-winner"></span>Peak month (ties included)</span>
+        <span class="q9-legend-item"><span class="q9-legend-swatch q9-legend-neutral"></span>Other months</span>
+        <span class="q9-legend-item"><span class="q9-legend-swatch" style="background:#dfe3eb"></span>No sales</span>
+      </div>
+      <div class="q9-chart-scroll">
+        <svg id="q9-chart" class="chart q9-chart" role="img" aria-label="Vertical column chart of monthly home sales counts from January through December"></svg>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
@@ -2651,6 +2770,197 @@
       update();
     }
 
+    function renderQ9(records) {
+      const citySelect = document.querySelector("#q9-city");
+      const yearSelect = document.querySelector("#q9-year");
+      const answer = document.querySelector("#q9-answer");
+      const scope = document.querySelector("#q9-scope");
+      const chartTitle = document.querySelector("#q9-chart-title");
+      const chart = document.querySelector("#q9-chart");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const cityLabels = [...new Set(records
+        .filter(({ saleDate }) => parseIsoDate(saleDate))
+        .map(({ city, state }) => `${city}, ${state}`))]
+        .sort((a, b) => a.localeCompare(b));
+      const availableYears = [...new Set(records
+        .map(({ saleDate }) => {
+          const date = parseIsoDate(saleDate);
+          return date ? date.getUTCFullYear() : null;
+        })
+        .filter((year) => year !== null))]
+        .sort((a, b) => b - a);
+
+      for (const city of cityLabels) {
+        citySelect.append(new Option(city, city));
+      }
+      for (const year of availableYears) {
+        yearSelect.append(new Option(String(year), String(year)));
+      }
+
+      if (cityLabels.includes("Champaign, IL")) citySelect.value = "Champaign, IL";
+      else if (cityLabels.length) citySelect.value = cityLabels[0];
+
+      if (availableYears.includes(2024)) yearSelect.value = "2024";
+      else if (availableYears.length) yearSelect.value = String(availableYears[0]);
+
+      const update = () => {
+        const selectedCity = citySelect.value;
+        const selectedYear = Number(yearSelect.value);
+        const monthlyCounts = Array(12).fill(0);
+
+        for (const record of records) {
+          const date = parseIsoDate(record.saleDate);
+          if (!date) continue;
+          if (`${record.city}, ${record.state}` !== selectedCity) continue;
+          if (date.getUTCFullYear() !== selectedYear) continue;
+          monthlyCounts[date.getUTCMonth()] += 1;
+        }
+
+        const total = monthlyCounts.reduce((sum, count) => sum + count, 0);
+        chartTitle.textContent = `Monthly Home Sales: ${selectedCity}, ${selectedYear}`;
+
+        if (total === 0) {
+          answer.innerHTML =
+            `For <strong>${selectedCity}</strong> in <strong>${selectedYear}</strong>, <strong>0 sales recorded</strong>.`
+            + ` The annual total is <strong>0</strong> sales.`;
+          scope.textContent =
+            "All rows with a valid, parseable sale_date are included (no sale-price filter). "
+            + "No peak month is highlighted because every monthly count is zero.";
+        } else {
+          const peakCount = Math.max(...monthlyCounts);
+          const peakIndexes = monthlyCounts
+            .map((count, index) => count === peakCount ? index : -1)
+            .filter((index) => index >= 0);
+          const peakNames = peakIndexes.map((index) => monthNames[index]);
+          const peakShare = (peakCount / total * 100).toFixed(1);
+          const peakText = peakNames.length > 1
+            ? `<strong>${peakNames.join(" and ")}</strong>`
+            : `<strong>${peakNames[0]}</strong>`;
+          answer.innerHTML =
+            `For <strong>${selectedCity}</strong> in <strong>${selectedYear}</strong>, the peak `
+            + `${peakNames.length > 1 ? "months are" : "month is"} ${peakText} `
+            + `with <strong>${peakCount.toLocaleString("en-US")} ${peakCount === 1 ? "sale" : "sales"}</strong>, `
+            + `<strong>${peakShare}%</strong> of the year's total. `
+            + `The annual total is <strong>${total.toLocaleString("en-US")} sales</strong>.`
+            + ` All rows with a valid, parseable sale_date are included (no price filter).`;
+          scope.textContent =
+            `All rows with a valid, parseable sale_date are included (no sale-price filter). `
+            + `Selected city: ${selectedCity}; selected year: ${selectedYear}.`;
+        }
+
+        chart.replaceChildren();
+        const width = 960;
+        const height = 430;
+        const left = 62;
+        const right = 18;
+        const top = 18;
+        const bottom = 48;
+        const plotWidth = width - left - right;
+        const plotHeight = height - top - bottom;
+        const maxCount = Math.max(...monthlyCounts, 0);
+        const axisMax = total === 0
+          ? 4
+          : Math.max(4, Math.ceil(maxCount / 4) * 4);
+        const bandWidth = plotWidth / 12;
+        const barWidth = Math.min(48, bandWidth * 0.58);
+        const y = (count) => top + plotHeight - (count / axisMax) * plotHeight;
+
+        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        chart.setAttribute("aria-label",
+          `Vertical column chart of monthly home sales for ${selectedCity}, ${selectedYear}`);
+
+        for (let step = 0; step <= 4; step += 1) {
+          const value = axisMax * step / 4;
+          const gridY = y(value);
+          chart.append(
+            svgNode("line", {
+              x1: left,
+              y1: gridY,
+              x2: width - right,
+              y2: gridY,
+              class: "grid-line"
+            }),
+            svgNode("text", {
+              x: left - 10,
+              y: gridY + 4,
+              "text-anchor": "end",
+              class: "chart-label"
+            }, String(Math.round(value)))
+          );
+        }
+
+        chart.append(svgNode("text", {
+          x: 16,
+          y: top + plotHeight / 2,
+          "text-anchor": "middle",
+          transform: `rotate(-90 16 ${top + plotHeight / 2})`,
+          class: "chart-label"
+        }, "Sales Count"));
+
+        const peakCount = total === 0 ? 0 : Math.max(...monthlyCounts);
+        monthlyCounts.forEach((count, index) => {
+          const centerX = left + bandWidth * (index + 0.5);
+          const barY = y(count);
+          const barHeight = top + plotHeight - barY;
+          const isPeak = total > 0 && count === peakCount;
+          const barClass = isPeak
+            ? "q9-bar-winner"
+            : (count === 0 ? "q9-bar-zero" : "q9-bar-neutral");
+          const bar = svgNode("rect", {
+            x: centerX - barWidth / 2,
+            y: barY,
+            width: barWidth,
+            height: Math.max(barHeight, 1),
+            rx: 4,
+            class: `q9-bar ${barClass}`,
+            tabindex: "0",
+            "aria-label": `${monthNames[index]} ${selectedYear}, ${selectedCity}: ${count} sales, ${(total ? count / total * 100 : 0).toFixed(1)}% of annual sales`
+          });
+          bar.append(svgNode("title", {},
+            `${monthNames[index]} ${selectedYear}, ${selectedCity}: ${count} sales`));
+
+          const showTooltip = () => {
+            const share = total === 0 ? 0 : count / total * 100;
+            tooltip.innerHTML =
+              `<strong>${monthNames[index]} ${selectedYear}</strong><br>City: ${selectedCity}`
+              + `<br>Sales Count: ${count.toLocaleString("en-US")}<br>% of Annual Sales: ${share.toFixed(1)}%`;
+            tooltip.style.display = "block";
+            const rect = bar.getBoundingClientRect();
+            tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+            tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+          };
+          const hideTooltip = () => { tooltip.style.display = "none"; };
+          bar.addEventListener("mouseenter", showTooltip);
+          bar.addEventListener("mousemove", showTooltip);
+          bar.addEventListener("mouseleave", hideTooltip);
+          bar.addEventListener("focus", showTooltip);
+          bar.addEventListener("blur", hideTooltip);
+
+          chart.append(
+            bar,
+            svgNode("text", {
+              x: centerX,
+              y: Math.max(top + 10, barY - 8),
+              "text-anchor": "middle",
+              class: "chart-label",
+              "font-weight": "700"
+            }, String(count)),
+            svgNode("text", {
+              x: centerX,
+              y: height - 18,
+              "text-anchor": "middle",
+              class: "chart-label"
+            }, monthNames[index])
+          );
+        });
+      };
+
+      citySelect.addEventListener("change", update);
+      yearSelect.addEventListener("change", update);
+      update();
+    }
+
     async function loadQ1() {
       try {
         const response = await fetch("data/college_town_home_sales.csv");
@@ -2703,6 +3013,7 @@
         renderQ6(validPriceScope);
         renderQ7(validPriceScope);
         renderQ8(records);
+        renderQ9(records);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
@@ -2712,6 +3023,7 @@
         document.querySelector("#q6-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q7-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q8-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q9-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
