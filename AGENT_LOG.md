@@ -115,3 +115,26 @@ Add **Question 3 (Q3)** directly below the Q2 section on `index.html`. Please fo
    - Append a brief entry to `AGENT_LOG.md` documenting the addition of Q3 and the dual-ranking calculation."
 - **Agent produced:** Added Q3 directly below Q2 with the full-dataset and valid-scope mean rankings, explicit rank-change text for the three changed cities, a 15-city unchanged count, and an 18-city SVG slope chart with up/down/neutral styling and exact hover tooltips.
 - **Checked or changed:** Computed both rankings from the CSV: 35,442 all-rows prices and 35,371 valid-scope prices across 18 cities. Verified the changed cities are Athens, GA (down 2, #9 to #11), Madison, WI (up 1, #10 to #9), and State College, PA (up 1, #11 to #10); 15 cities remained unchanged.
+
+## 2026-12-14: Updating Questions Navigation
+
+- **Asked:** "Read `AGENTS.md` and `index.html` first.
+
+Update the top navigation bar in `index.html` to clean up the links and add a dropdown menu for the graded questions:
+
+1. **Remove Standalone `Q3` Link:**
+   - Remove the standalone `Q3` link from the top navigation bar so the top-level items are just `Questions`, `Explore`, `Insights`, and `Methods`.
+
+2. **Add Hover Dropdown Menu under `Questions`:**
+   - When the user hovers over (or focuses via keyboard on) the `Questions` link in the top navigation bar, display a clean, styled dropdown menu directly underneath it.
+   - List each question currently built on the page (`Q1`, `Q2`, `Q3`)—and structure the dropdown so it is easy to add `Q4` through `Q10` as we build them (or automatically populate the dropdown from all graded question sections currently present in the DOM).
+   - Display each menu item clearly as `Q1`, `Q2`, `Q3` (with a small subtle chevron `▾` next to `Questions` to indicate a dropdown).
+   - Clicking any `Q_` item in the dropdown should smoothly scroll directly to that question's section on the page (with proper scroll-margin offset so the sticky/top header doesn't cover the question title) and close the dropdown.
+
+3. **Responsive & Accessible Polish:**
+   - Ensure the dropdown has no hover gap (so moving the cursor from `Questions` down into the menu never accidentally closes it), works cleanly with keyboard navigation (`:focus-within`), and adapts smoothly on mobile/tablet viewports without causing horizontal overflow.
+
+4. **Documentation:**
+   - Append a brief entry to `AGENT_LOG.md` documenting the updated navigation bar and the `Questions` hover dropdown menu."
+- **Agent produced:** Removed the standalone Q3 navigation link and added a keyboard-accessible Questions dropdown with Q1-Q3 links, smooth anchor scrolling, responsive styling, and close-on-selection behavior.
+- **Checked or changed:** Browser-checked hover and keyboard focus, Q2 anchor scrolling to its 24px scroll margin, and the closed menu after selection. At 320px wide, confirmed the open dropdown stays within the viewport and the document has no horizontal overflow; reset the Q2 legend's desktop-only left offset on mobile to remove the existing overflow.

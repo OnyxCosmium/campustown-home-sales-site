@@ -22,6 +22,8 @@
 
     * { box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       background: var(--page);
@@ -80,6 +82,50 @@
 
     .section-nav a:hover,
     .section-nav a:focus-visible { color: var(--accent); }
+
+    .questions-nav-item {
+      position: relative;
+    }
+
+    .questions-nav-item > a { display: block; }
+
+    .questions-chevron {
+      margin-left: 0.15rem;
+      font-size: 0.75em;
+    }
+
+    .questions-dropdown {
+      position: absolute;
+      z-index: 10;
+      top: 100%;
+      left: 0;
+      display: none;
+      min-width: 8rem;
+      max-width: calc(100vw - 2rem);
+      padding: 0.4rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      background: white;
+      box-shadow: 0 0.5rem 1.25rem rgb(23 32 51 / 0.12);
+    }
+
+    .questions-nav-item:hover .questions-dropdown,
+    .questions-nav-item:focus-within .questions-dropdown { display: block; }
+
+    .questions-nav-item.is-dismissed .questions-dropdown { display: none; }
+
+    .questions-dropdown a {
+      display: block;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .questions-dropdown a:hover,
+    .questions-dropdown a:focus-visible {
+      background: #f7f8fa;
+      outline: none;
+    }
 
     .hero {
       padding: clamp(2.5rem, 6vw, 4.75rem) 0 2.5rem;
@@ -155,6 +201,7 @@
 
     .q1-section {
       margin: 0;
+      scroll-margin-top: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 0.75rem;
       background: white;
@@ -170,6 +217,7 @@
 
     .q2-section {
       margin: 1.25rem 0 0;
+      scroll-margin-top: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 0.75rem;
       background: white;
@@ -185,6 +233,7 @@
 
     .q3-section {
       margin: 1.25rem 0 0;
+      scroll-margin-top: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 0.75rem;
       background: white;
@@ -387,6 +436,7 @@
       }
 
       .section-nav { justify-content: flex-start; }
+      .q2-legend { margin-left: 0; }
       .hero { padding: 2.25rem 0 1.75rem; }
       .stat { padding: 0.85rem; }
       .q1-chart { min-width: 48rem; }
@@ -399,6 +449,10 @@
       .stat:nth-child(3) { border-left: 0; }
       .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body>
@@ -407,8 +461,14 @@
       <div class="topbar">
         <a class="site-name" href="#top">College-Town Home Sales</a>
         <nav class="section-nav" aria-label="Page sections">
-          <a href="#questions">Questions</a>
-          <a href="#q3">Q3</a>
+          <div class="questions-nav-item">
+            <a href="#questions">Questions<span class="questions-chevron" aria-hidden="true">▾</span></a>
+            <div class="questions-dropdown" role="group" aria-label="Graded questions">
+              <a href="#questions">Q1</a>
+              <a href="#q2">Q2</a>
+              <a href="#q3">Q3</a>
+            </div>
+          </div>
           <a href="#explore">Explore</a>
           <a href="#insights">Insights</a>
           <a href="#methods">Methods</a>
@@ -1053,6 +1113,25 @@
         console.error(error);
       }
     }
+
+    const questionsNavItem = document.querySelector(".questions-nav-item");
+    const questionsDropdown = document.querySelector(".questions-dropdown");
+
+    questionsDropdown.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        questionsNavItem.classList.add("is-dismissed");
+        document.activeElement.blur();
+      }
+    });
+    questionsNavItem.addEventListener("pointerenter", () => {
+      questionsNavItem.classList.remove("is-dismissed");
+    });
+    questionsNavItem.addEventListener("pointerleave", () => {
+      questionsNavItem.classList.remove("is-dismissed");
+    });
+    questionsNavItem.addEventListener("focusin", () => {
+      questionsNavItem.classList.remove("is-dismissed");
+    });
 
     loadQ1();
   </script>
