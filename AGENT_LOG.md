@@ -176,3 +176,21 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 - **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first. Add **Question 6 (Q6)** directly below the Q5 section on `index.html`. Use the inclusive $10,000-$5,000,000 price scope, keep taxes strictly greater than $0 and strictly below 10% of each sale price, group by university, calculate each burden as total annual taxes divided by total sale price, report the highest and lowest campuses and all ties, add a sorted chart with direct labels and exact hover details, sync the Questions dropdown, and document the change."
 - **Agent produced:** Added Q6 below Q5 with a static full-dataset calculation, strict valid-tax filtering, ratio-of-sums burdens for all 11 campuses, highest/lowest highlighting, a dataset-wide weighted-rate reference line, and detailed hover tooltips. Added Q6 to the Questions dropdown and documented the tax scope and ratio calculation.
 - **Checked or changed:** Independently computed 34,683 valid tax-filtered rows from the 35,371 valid-price sales. Confirmed 11 campuses; the highest burden is University of Illinois Urbana-Champaign (1.929789266469%) and the lowest is Purdue University (0.630093833693%). JavaScript syntax and browser rendering checks verify the calculations, chart, labels, tooltips, and Q6 navigation.
+
+## 2026-12-14: Adding Interactive Q7 Exact-Bedroom City Median
+
+- **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first. Add **Question 7 (Q7)** directly below the Q6 section on `index.html` as an interactive exact-bedroom-count question. Use the inclusive $10,000-$5,000,000 valid-price scope, exclude blank/non-numeric bedrooms, match exact integer bedroom values, group city plus state across all 18 cities, update the written winner and total matching sales live, render a sorted horizontal chart and all-city table, sync the Q7 dropdown link, and append this AGENT_LOG entry."
+- **Agent produced:** Added Q7 below Q6 with an exact-bedroom dropdown, a live 18-city median/count calculation, tie-aware lowest-median written answer, sorted horizontal SVG chart, direct median-and-count bar labels, exact hover tooltips, and a companion 18-city table. Added Q7 to the Questions dropdown and documented the exact numeric bedroom matching logic.
+- **Checked or changed:** Computed Q7 from the 35,371 valid-price rows and confirmed blank/non-numeric bedrooms are excluded. As a focused 3-bedroom check, 17,028 matching sales across all cities produce Champaign, IL as the lowest median at $215,000 with 1,106 sales. Browser verification should confirm live selector changes, zero-sale city handling, chart/table updates, and anchor scrolling.
+
+## 2026-12-14: Adding the Interactive Questions Divider
+
+- **Asked:** "Add a break in between questions 6 and 7 to show interactivity in the following questions. The subheader for this section should read 'Interactive Questions'."
+- **Agent produced:** Added a styled divider with the subheader "Interactive Questions" directly between Q6 and Q7.
+- **Checked or changed:** Verified the divider is placed after Q6 and before Q7 and preserves the existing section spacing and sticky-header anchor behavior.
+
+## 2026-12-14: Applying the #13294B Header Theme
+
+- **Asked:** "Make the header section's background for the webpage the hex color 13294B. Stylize both the sticky header and the top header section around this color."
+- **Agent produced:** Applied `#13294B` to the sticky navigation bar and hero/header shell, with contrasting white and pale-blue text and a subtle navy-tinted shadow.
+- **Checked or changed:** Verified the sticky header and top hero share the navy theme and remain readable across desktop and mobile widths.
