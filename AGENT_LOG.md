@@ -138,3 +138,23 @@ Update the top navigation bar in `index.html` to clean up the links and add a dr
    - Append a brief entry to `AGENT_LOG.md` documenting the updated navigation bar and the `Questions` hover dropdown menu."
 - **Agent produced:** Removed the standalone Q3 navigation link and added a keyboard-accessible Questions dropdown with Q1-Q3 links, smooth anchor scrolling, responsive styling, and close-on-selection behavior.
 - **Checked or changed:** Browser-checked hover and keyboard focus, Q2 anchor scrolling to its 24px scroll margin, and the closed menu after selection. At 320px wide, confirmed the open dropdown stays within the viewport and the document has no horizontal overflow; reset the Q2 legend's desktop-only left offset on mobile to remove the existing overflow.
+
+## 2026-12-14: Pinning the Top Navigation
+
+- **Asked:** "Read `AGENTS.md` and `index.html` first.
+
+Update the top navigation bar in `index.html` so that it stays pinned at the top of the viewport as the user scrolls down the page:
+
+1. **Sticky Top Navigation Bar:**
+   - Make the top navigation bar (`College-Town Home Sales` and the `Questions ▾`, `Explore`, `Insights`, `Methods` links) stick to the top of the screen (`position: sticky; top: 0;`) as the user scrolls down the page, keeping only the slim navigation bar sticky (not the large hero title or 4-card stats strip).
+   - Give the sticky bar a solid or subtle frosted-glass background (`backdrop-filter: blur(...)` with an opaque fallback), a clean bottom border/subtle shadow when scrolled, and a high `z-index` so page content, charts, and tooltips scroll cleanly underneath it without overlapping or bleeding through.
+
+2. **Dropdown & Anchor Offset Polish:**
+   - Ensure the `Questions ▾` hover/focus dropdown menu stays properly positioned right below the sticky bar at any scroll position and remains clickable.
+   - Verify that clicking any `Q_` link in the dropdown or any top-bar anchor link scrolls to the target section with enough `scroll-margin-top` so the sticky navigation bar never covers the section heading.
+   - Check mobile and tablet widths to confirm the sticky bar stays compact and causes no horizontal scrolling.
+
+3. **Documentation:**
+   - Append a brief entry to `AGENT_LOG.md` documenting the sticky top navigation bar update."
+- **Agent produced:** Made the navigation-only header sticky with an opaque fallback and frosted-glass styling, separated the hero and stats so they scroll normally, and increased section anchor margins.
+- **Checked or changed:** Browser-checked sticky behavior, dropdown placement and clickability while scrolled, anchor heading visibility, and mobile/tablet overflow.
