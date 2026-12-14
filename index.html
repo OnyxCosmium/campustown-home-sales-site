@@ -503,6 +503,50 @@
       font-size: 1.5rem;
     }
 
+    .insights-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+    }
+
+    .insights-section h3 {
+      margin: 1.5rem 0 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+    }
+
+    .insights-section h3:first-child { margin-top: 0; }
+
+    .insights-section p { max-width: 58rem; }
+
+    .insights-table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    .insights-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .insights-table th,
+    .insights-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .insights-table th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+    }
+
     .q10-control-row {
       display: flex;
       flex-wrap: wrap;
@@ -1164,6 +1208,7 @@
       .q8-section { scroll-margin-top: 9rem; }
       .q9-section { scroll-margin-top: 9rem; }
       .q10-section { scroll-margin-top: 9rem; }
+      .insights-area { scroll-margin-top: 9rem; }
     }
 
     @media (max-width: 52rem) {
@@ -1433,6 +1478,59 @@
       <h3 class="q10-chart-title" id="q10-chart-title">Distance to Campus Distribution</h3>
       <div class="q10-chart-scroll">
         <svg id="q10-chart" class="chart q10-chart" role="img" aria-label="Histogram of distances to campus for matching home sales with a median distance marker"></svg>
+      </div>
+    </section>
+    <section class="insights-area" id="insights" aria-labelledby="insights-title">
+      <div class="interactive-questions-divider">
+        <h2 id="insights-title">Insights</h2>
+      </div>
+      <div class="insights-section">
+        <h3>P1: Data Quality Impact</h3>
+        <p>Sale-price outliers can dominate an average even when they describe very few homes. Following the data description’s warning about impossible prices, this report uses an inclusive valid-price scope of $10,000 to $5,000,000 for standard price comparisons. The rule is applied to individual sale prices before calculating city means and ranks; it does not deduplicate addresses or alter the source data. This is a sensitivity check, not proof that every retained price is verified; reported values still reflect the collection source. The all-rows results remain visible where the question specifically compares them. Applying one scope consistently also keeps comparisons aligned across the report instead of selectively removing inconvenient results.</p>
+        <p>Applied to the 35,442 CSV records, the rule excludes 71 sales and leaves 35,371 in scope. Athens, GA shows why that matters: its all-rows mean is $491,376.90, pulled upward by extreme sales including the documented $81.51 million transaction. Within scope, Athens’ mean is $455,638.72, and its mean-price rank falls from #9 to #11. Madison, WI moves from #10 to #9, while State College, PA moves from #11 to #10. The comparison makes the effect interpretable: a small number of implausible prices can change not only the dollar average, but also which markets appear more expensive than others.</p>
+        <div class="insights-table-wrap">
+          <table class="insights-table">
+            <thead>
+              <tr>
+                <th scope="col">Metric / City</th>
+                <th scope="col">Before Rule (All Rows)</th>
+                <th scope="col">After Rule (Valid Scope)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Sales included</th>
+                <td>35,442</td>
+                <td>35,371</td>
+              </tr>
+              <tr>
+                <th scope="row">Athens, GA mean sale price</th>
+                <td>$491,376.90</td>
+                <td>$455,638.72</td>
+              </tr>
+              <tr>
+                <th scope="row">Athens, GA mean-price rank</th>
+                <td>#9</td>
+                <td>#11</td>
+              </tr>
+              <tr>
+                <th scope="row">Madison, WI mean-price rank</th>
+                <td>#10</td>
+                <td>#9</td>
+              </tr>
+              <tr>
+                <th scope="row">State College, PA mean-price rank</th>
+                <td>#11</td>
+                <td>#10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>P2: Working with a Coding Agent</h3>
+        <p>Directing GitHub Copilot to build this site felt different from writing pandas or SQL in a Jupyter notebook: I could describe the finished experience, then review one cohesive web app rather than hand-wire each plot and interface. In this repository, the agent connected a single CSV to ten question sections, custom SVG charts, hover details, interactive controls, and a sticky navigation dropdown. That end-to-end assembly was the part that went fastest.</p>
+        <p>Speed did not remove the need for human checks. The data description documents thousands of blank <code>contract_date</code> values and extreme sale-price and tax entries. Treating a blank date like zero or allowing one enormous price into a mean would quietly produce misleading results. I had to verify the intended filters and recalculate figures against the CSV, then iterate when the output or navigation needed correction. A coding agent can implement a stated rule quickly, but it cannot decide whether that rule is justified or whether the reported number matches the source.</p>
+        <p>I prefer the coding-agent approach for delivering this polished, interactive site because it coordinates analysis, presentation, and navigation in one place. A Jupyter notebook with pandas still shines for quick exploratory slicing and independent checks of medians, counts, or edge cases before accepting a result. The strongest workflow here is agent-assisted implementation with notebook-style verification: let the agent handle the connected interface, and keep a person responsible for validating assumptions and the numbers users will see.</p>
       </div>
     </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
