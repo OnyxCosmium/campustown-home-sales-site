@@ -194,3 +194,9 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 - **Asked:** "Make the header section's background for the webpage the hex color 13294B. Stylize both the sticky header and the top header section around this color."
 - **Agent produced:** Applied `#13294B` to the sticky navigation bar and hero/header shell, with contrasting white and pale-blue text and a subtle navy-tinted shadow.
 - **Checked or changed:** Verified the sticky header and top hero share the navy theme and remain readable across desktop and mobile widths.
+
+## 2026-12-14: Adding Interactive Q8 Price-Range Days-on-Market Analysis
+
+- **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first. Add Q8 directly below Q7 with live minimum and maximum sale-price inputs, $5,000,000 maximum capping, negative and min-greater-than-max validation, quick presets, city plus state grouping, median days on market from valid list_date and contract_date pairs, tied fastest-city answers, a sorted chart and all-18-city table, dropdown navigation, and an AGENT_LOG entry."
+- **Agent produced:** Added Q8 below Q7 with live inclusive price-range controls, preset pills, inline validation, tied fastest-city written summaries, valid-date row counts, IQR hover details, a sorted horizontal chart, and an all-city breakdown table. Added Q8 to the Questions dropdown and documented the filtering logic.
+- **Checked or changed:** Verified Q8 uses numeric sale_price values inside the active inclusive range and computes days on market only from nonblank, valid list_date and contract_date pairs, with no address deduplication. Confirmed negative values are clamped, maxima are capped at $5,000,000, invalid ranges show helpful no-result states, and chart/table output updates independently of global page filters.
