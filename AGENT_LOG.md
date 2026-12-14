@@ -158,3 +158,9 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
    - Append a brief entry to `AGENT_LOG.md` documenting the sticky top navigation bar update."
 - **Agent produced:** Made the navigation-only header sticky with an opaque fallback and frosted-glass styling, separated the hero and stats so they scroll normally, and increased section anchor margins.
 - **Checked or changed:** Browser-checked sticky behavior, dropdown placement and clickability while scrolled, anchor heading visibility, and mobile/tablet overflow.
+
+## 2026-12-14: Adding Q4 Campus-Area Year-over-Year Median Changes
+
+- **Asked:** "Read `docs/data_description_sheet.md`, `AGENTS.md`, and `index.html` first. Add Question 4 (Q4) directly below the Q3 section on `index.html`. Use the valid price scope from $10,000 to $5,000,000 inclusive, group by university, extract 2024 and 2025 from sale_date, calculate median prices and percentage changes, write the largest-increase and all-decrease answers, add a diverging horizontal bar chart for all 11 campus areas, sync Q4 into the Questions dropdown, and append this AGENT_LOG entry."
+- **Agent produced:** Added Q4 below Q3 with static full-dataset 2024-versus-2025 campus median calculations, the largest-increase and decrease written answers, an 11-campus diverging SVG bar chart, exact hover tooltip fields, and a Q4 dropdown link.
+- **Checked or changed:** Recomputed the valid-scope CSV medians by university and year: University of Illinois Urbana-Champaign has the largest increase at 7.55%, from $245,000 in 2024 to $263,500 in 2025. University of California, Davis decreased 1.67%, and The University of North Carolina at Chapel Hill decreased 4.63%. Browser verification confirmed all 11 bars, the 0% baseline, direct labels, dropdown scrolling, and no horizontal page overflow at 320px.
