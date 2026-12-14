@@ -455,6 +455,22 @@
       font-size: 1.5rem;
     }
 
+    .q8-section {
+      margin: 1.25rem 0 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+      scroll-margin-top: 7rem;
+    }
+
+    .q8-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
     .q5-answer {
       max-width: 56rem;
       margin: 0.5rem 0 0.25rem;
@@ -734,6 +750,7 @@
     .q5-chart-scroll { overflow-x: auto; }
     .q6-chart-scroll { overflow-x: auto; }
     .q7-chart-scroll { overflow-x: auto; }
+    .q8-chart-scroll { overflow-x: auto; }
     .q5-stem-neutral { stroke: #b8c0cc; stroke-width: 3; }
     .q5-stem-fastest { stroke: #287c65; stroke-width: 4; }
     .q5-stem-slowest { stroke: #c56a45; stroke-width: 4; }
@@ -791,6 +808,139 @@
     .q7-table tr:last-child td { border-bottom: 0; }
     .q7-table .q7-table-winner td:first-child { color: var(--accent); font-weight: 700; }
 
+    .q8-control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 0.75rem;
+      margin: 0.9rem 0 0.25rem;
+    }
+
+    .q8-control-row label {
+      display: grid;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .q8-control-row input {
+      width: 10.5rem;
+      height: 2.5rem;
+      border: 1px solid #bdc5d2;
+      border-radius: 0.45rem;
+      background: white;
+      color: var(--ink);
+      padding: 0.4rem 0.65rem;
+      font: 600 0.95rem var(--font-body);
+    }
+
+    .q8-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .q8-preset {
+      min-height: 2.5rem;
+      border: 1px solid #bdc5d2;
+      border-radius: 999px;
+      background: white;
+      color: var(--ink);
+      padding: 0.45rem 0.75rem;
+      cursor: pointer;
+      font: 700 0.82rem var(--font-body);
+    }
+
+    .q8-preset:hover,
+    .q8-preset:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .q8-validation {
+      min-height: 1.35rem;
+      margin: 0.35rem 0 0;
+      color: #a33a2a;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .q8-answer {
+      max-width: 56rem;
+      margin: 0.5rem 0 0.25rem;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .q8-answer strong { color: var(--accent); }
+
+    .q8-scope {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .q8-chart-title {
+      margin: 0.75rem 0 0;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .q8-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0.35rem 0 0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .q8-legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .q8-legend-swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .q8-legend-winner { background: var(--accent); }
+    .q8-legend-neutral { background: #99a3b1; }
+
+    .q8-chart { min-width: 58rem; }
+    .q8-bar { cursor: help; }
+    .q8-bar-winner { fill: var(--accent); }
+    .q8-bar-neutral { fill: #99a3b1; }
+    .q8-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .q8-breakdown { margin-top: 1.25rem; overflow-x: auto; }
+    .q8-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .q8-table th,
+    .q8-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.65rem;
+      text-align: right;
+    }
+    .q8-table th:first-child,
+    .q8-table td:first-child { text-align: left; }
+    .q8-table th {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .q8-table tr:last-child td { border-bottom: 0; }
+    .q8-table .q8-table-winner td:first-child { color: var(--accent); font-weight: 700; }
+
     .chart {
       display: block;
       width: 100%;
@@ -828,8 +978,10 @@
       .q5-chart { min-width: 46rem; }
       .q6-chart { min-width: 58rem; }
       .q7-chart { min-width: 58rem; }
+      .q8-chart { min-width: 58rem; }
       .q6-section { scroll-margin-top: 9rem; }
       .q7-section { scroll-margin-top: 9rem; }
+      .q8-section { scroll-margin-top: 9rem; }
     }
 
     @media (max-width: 52rem) {
@@ -859,6 +1011,7 @@
               <a href="#q5">Q5</a>
               <a href="#q6">Q6</a>
               <a href="#q7">Q7</a>
+              <a href="#q8">Q8</a>
             </div>
           </div>
           <a href="#explore">Explore</a>
@@ -1010,6 +1163,42 @@
             <tr><th>City</th><th>Median Sale Price</th><th>Sales Count</th></tr>
           </thead>
           <tbody id="q7-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="q8-section" id="q8" aria-labelledby="q8-title">
+      <h2 id="q8-title">Q8: Fastest-Selling City (Shortest Median Days on Market) by Price Range</h2>
+      <div class="q8-control-row">
+        <label for="q8-min-price">Minimum Sale Price ($)
+          <input id="q8-min-price" type="number" value="250000" min="0" max="5000000" step="10000" inputmode="numeric">
+        </label>
+        <label for="q8-max-price">Maximum Sale Price ($)
+          <input id="q8-max-price" type="number" value="500000" min="0" max="5000000" step="10000" inputmode="numeric">
+        </label>
+        <div class="q8-presets" aria-label="Quick price-range presets">
+          <button class="q8-preset" type="button" data-min="100000" data-max="250000">$100k–$250k</button>
+          <button class="q8-preset" type="button" data-min="250000" data-max="500000">$250k–$500k</button>
+          <button class="q8-preset" type="button" data-min="500000" data-max="1000000">$500k–$1M</button>
+          <button class="q8-preset" type="button" data-min="1000000" data-max="5000000">$1M–$5M</button>
+        </div>
+      </div>
+      <p class="q8-validation" id="q8-validation" aria-live="polite"></p>
+      <p class="q8-answer" id="q8-answer" role="status" aria-live="polite">Loading fastest-selling city by price range...</p>
+      <p class="q8-scope" id="q8-scope">Days on market is contract_date minus list_date only for rows with both valid, nonblank dates.</p>
+      <h3 class="q8-chart-title" id="q8-chart-title">Median Days on Market by City for $250,000 to $500,000</h3>
+      <div class="q8-legend" aria-label="Chart legend">
+        <span class="q8-legend-item"><span class="q8-legend-swatch q8-legend-winner"></span>Shortest median (ties included)</span>
+        <span class="q8-legend-item"><span class="q8-legend-swatch q8-legend-neutral"></span>Other cities with valid-date sales</span>
+      </div>
+      <div class="q8-chart-scroll">
+        <svg id="q8-chart" class="chart q8-chart" role="img" aria-label="Horizontal bar chart ranking median days on market for all 18 cities"></svg>
+      </div>
+      <div class="q8-breakdown">
+        <table class="q8-table" aria-label="All 18 cities and their median days on market">
+          <thead>
+            <tr><th>City</th><th>Median Days on Market</th><th>Valid-Date Sales</th></tr>
+          </thead>
+          <tbody id="q8-table-body"></tbody>
         </table>
       </div>
     </section>
@@ -2214,6 +2403,254 @@
       }
     }
 
+    function renderQ8(records) {
+      const answer = document.querySelector("#q8-answer");
+      const scope = document.querySelector("#q8-scope");
+      const chart = document.querySelector("#q8-chart");
+      const chartTitle = document.querySelector("#q8-chart-title");
+      const minInput = document.querySelector("#q8-min-price");
+      const maxInput = document.querySelector("#q8-max-price");
+      const validation = document.querySelector("#q8-validation");
+      const tableBody = document.querySelector("#q8-table-body");
+      const tooltip = document.querySelector("#chart-tooltip");
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const formatDays = (value) => Number.isInteger(value)
+        ? value.toLocaleString("en-US")
+        : value.toFixed(1);
+      const cityLabels = [...new Set(records.map(({ city, state }) => `${city}, ${state}`))]
+        .sort((a, b) => a.localeCompare(b));
+
+      const update = () => {
+        let rawMin = Number(minInput.value);
+        let rawMax = Number(maxInput.value);
+        if (!Number.isFinite(rawMin)) rawMin = 0;
+        if (!Number.isFinite(rawMax)) rawMax = 0;
+        rawMin = Math.max(0, rawMin);
+        rawMax = Math.max(0, rawMax);
+        const minPrice = rawMin;
+        const maxPrice = Math.min(rawMax, 5000000);
+
+        const notes = [];
+        if (Number(minInput.value) < 0) notes.push("Negative values are clamped to $0.");
+        if (Number(maxInput.value) < 0) notes.push("Negative values are clamped to $0.");
+        if (Number(maxInput.value) > 5000000) notes.push("The maximum price is capped at $5,000,000.");
+        if (minPrice > maxPrice) notes.push("Minimum sale price cannot be greater than maximum sale price.");
+        validation.textContent = notes.join(" ");
+
+        chartTitle.textContent =
+          `Median Days on Market by City for ${currency.format(minPrice)} to ${currency.format(maxPrice)}`;
+
+        tableBody.replaceChildren();
+        chart.replaceChildren();
+
+        if (minPrice > maxPrice) {
+          answer.innerHTML =
+            `No result is available for <strong>${currency.format(minPrice)} to ${currency.format(maxPrice)}</strong> `
+            + `because the minimum is greater than the maximum. The total matching valid-date sale count is <strong>0</strong>.`;
+          scope.textContent =
+            "Enter a minimum sale price no greater than the maximum. Days on market requires both valid, nonblank list_date and contract_date values.";
+          chart.setAttribute("viewBox", "0 0 960 100");
+          chart.append(svgNode("text", {
+            x: 480,
+            y: 52,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, "Minimum sale price must be less than or equal to maximum sale price."));
+          for (const city of cityLabels) {
+            const row = document.createElement("tr");
+            row.append(
+              Object.assign(document.createElement("td"), { textContent: city }),
+              Object.assign(document.createElement("td"), { textContent: "N/A" }),
+              Object.assign(document.createElement("td"), { textContent: "0" })
+            );
+            tableBody.append(row);
+          }
+          return;
+        }
+
+        const daysByCity = new Map(cityLabels.map((city) => [city, []]));
+        for (const record of records) {
+          if (!Number.isFinite(record.price) || record.price < minPrice || record.price > maxPrice) continue;
+          if (!record.listDate || !record.contractDate) continue;
+          const listDate = parseIsoDate(record.listDate);
+          const contractDate = parseIsoDate(record.contractDate);
+          if (!listDate || !contractDate) continue;
+          const city = `${record.city}, ${record.state}`;
+          const days = Math.round((contractDate.getTime() - listDate.getTime()) / 86400000);
+          if (daysByCity.has(city)) daysByCity.get(city).push(days);
+        }
+
+        const items = cityLabels.map((city) => {
+          const values = daysByCity.get(city);
+          return values.length ? {
+            city,
+            median: median(values),
+            q1: percentile(values, 0.25),
+            q3: percentile(values, 0.75),
+            count: values.length
+          } : {
+            city,
+            median: null,
+            q1: null,
+            q3: null,
+            count: 0
+          };
+        });
+        const matchingItems = items
+          .filter(({ count }) => count > 0)
+          .sort((a, b) => a.median - b.median || a.city.localeCompare(b.city));
+        const totalValidDateSales = matchingItems.reduce((sum, item) => sum + item.count, 0);
+
+        if (!matchingItems.length) {
+          answer.innerHTML =
+            `No matching valid-date sales exist for <strong>${currency.format(minPrice)} to ${currency.format(maxPrice)}</strong>. `
+            + `The total matching valid-date sale count is <strong>0</strong>.`;
+          scope.textContent =
+            `Active range: ${currency.format(minPrice)} to ${currency.format(maxPrice)}, inclusive. `
+            + `Days on market includes only rows with both valid, nonblank list_date and contract_date values.`;
+          chart.setAttribute("viewBox", "0 0 960 100");
+          chart.append(svgNode("text", {
+            x: 480,
+            y: 52,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, `No valid-date sales match ${currency.format(minPrice)} to ${currency.format(maxPrice)}.`));
+        } else {
+          const lowestMedian = matchingItems[0].median;
+          const winners = matchingItems.filter(({ median: cityMedian }) => cityMedian === lowestMedian);
+          const winnerNames = winners.map(({ city }) => `<strong>${city}</strong>`).join(" and ");
+          const winnerCountText = winners.map(({ count }) =>
+            `${count.toLocaleString("en-US")} valid-date ${count === 1 ? "sale" : "sales"}`
+          ).join(" and ");
+          answer.innerHTML =
+            `For <strong>${currency.format(minPrice)} to ${currency.format(maxPrice)}</strong>, the shortest median days on market `
+            + `${winners.length > 1 ? "is tied among" : "is"} ${winnerNames} `
+            + `at <strong>${formatDays(lowestMedian)} days</strong>, with ${winnerCountText}. `
+            + `The total matching valid-date sale count across all 18 cities is `
+            + `<strong>${totalValidDateSales.toLocaleString("en-US")}</strong>.`;
+          scope.textContent =
+            `Active range: ${currency.format(minPrice)} to ${currency.format(maxPrice)}, inclusive. `
+            + `Only numeric sale_price rows are included; days on market uses contract_date minus list_date for rows with both valid, nonblank dates.`;
+
+          const width = 960;
+          const left = 205;
+          const right = 155;
+          const top = 18;
+          const rowHeight = 38;
+          const plotHeight = matchingItems.length * rowHeight;
+          const height = top * 2 + plotHeight + 40;
+          const plotWidth = width - left - right;
+          const maxMedian = Math.max(...matchingItems.map(({ median: cityMedian }) => cityMedian), 0);
+          const axisMax = Math.max(10, Math.ceil(maxMedian / 10) * 10);
+          const x = (value) => left + (value / axisMax) * plotWidth;
+
+          chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          chart.setAttribute("aria-label",
+            `Horizontal bar chart of median days on market for cities in ${currency.format(minPrice)} to ${currency.format(maxPrice)}.`);
+
+          for (let step = 0; step <= 5; step += 1) {
+            const value = axisMax * step / 5;
+            const gridX = x(value);
+            chart.append(
+              svgNode("line", {
+                x1: gridX,
+                y1: top,
+                x2: gridX,
+                y2: top + plotHeight,
+                class: "grid-line"
+              }),
+              svgNode("text", {
+                x: gridX,
+                y: top + plotHeight + 22,
+                "text-anchor": "middle",
+                class: "chart-label"
+              }, `${formatDays(value)} days`)
+            );
+          }
+
+          matchingItems.forEach((item, index) => {
+            const y = top + index * rowHeight;
+            const isWinner = item.median === lowestMedian;
+            const barEnd = x(item.median);
+            const bar = svgNode("rect", {
+              x: left,
+              y: y + 6,
+              width: Math.max(0, barEnd - left),
+              height: 24,
+              rx: 4,
+              class: `q8-bar ${isWinner ? "q8-bar-winner" : "q8-bar-neutral"}`,
+              tabindex: "0",
+              "aria-label": `${item.city}: median ${formatDays(item.median)} days, IQR ${formatDays(item.q1)} to ${formatDays(item.q3)} days, valid-date sale count ${item.count}`
+            });
+            bar.append(svgNode("title", {},
+              `${item.city}: ${formatDays(item.median)} days (n=${item.count})`));
+            const showTooltip = () => {
+              tooltip.innerHTML =
+                `<strong>${item.city}</strong><br>Median Days on Market: ${formatDays(item.median)} days`
+                + `<br>Interquartile Range: ${formatDays(item.q1)}–${formatDays(item.q3)} days`
+                + `<br>Valid-Date Sale Count: ${item.count.toLocaleString("en-US")}`;
+              tooltip.style.display = "block";
+              const rect = bar.getBoundingClientRect();
+              tooltip.style.left = `${Math.min(window.innerWidth - tooltip.offsetWidth - 12, rect.right + 8)}px`;
+              tooltip.style.top = `${Math.max(12, Math.min(window.innerHeight - tooltip.offsetHeight - 12, rect.top - tooltip.offsetHeight / 2))}px`;
+            };
+            const hideTooltip = () => { tooltip.style.display = "none"; };
+            bar.addEventListener("mouseenter", showTooltip);
+            bar.addEventListener("mousemove", showTooltip);
+            bar.addEventListener("mouseleave", hideTooltip);
+            bar.addEventListener("focus", showTooltip);
+            bar.addEventListener("blur", hideTooltip);
+
+            chart.append(
+              svgNode("text", {
+                x: left - 10,
+                y: y + 22,
+                "text-anchor": "end",
+                class: "chart-label"
+              }, item.city),
+              bar,
+              svgNode("text", {
+                x: Math.min(barEnd + 8, width - 8),
+                y: y + 22,
+                "text-anchor": "start",
+                class: "chart-label"
+              }, `${formatDays(item.median)} days (n=${item.count})`)
+            );
+          });
+        }
+
+        for (const item of [...items].sort((a, b) => a.city.localeCompare(b.city))) {
+          const row = document.createElement("tr");
+          if (matchingItems.some(({ city, median: cityMedian }) =>
+            city === item.city && cityMedian === (matchingItems.length ? matchingItems[0].median : null)
+          )) row.className = "q8-table-winner";
+          const cityCell = document.createElement("td");
+          const medianCell = document.createElement("td");
+          const countCell = document.createElement("td");
+          cityCell.textContent = item.city;
+          medianCell.textContent = item.median === null ? "N/A" : `${formatDays(item.median)} days`;
+          countCell.textContent = item.count.toLocaleString("en-US");
+          row.append(cityCell, medianCell, countCell);
+          tableBody.append(row);
+        }
+      };
+
+      minInput.addEventListener("input", update);
+      maxInput.addEventListener("input", update);
+      document.querySelectorAll(".q8-preset").forEach((button) => {
+        button.addEventListener("click", () => {
+          minInput.value = button.dataset.min;
+          maxInput.value = button.dataset.max;
+          update();
+        });
+      });
+      update();
+    }
+
     async function loadQ1() {
       try {
         const response = await fetch("data/college_town_home_sales.csv");
@@ -2265,6 +2702,7 @@
         renderQ5(validPriceScope);
         renderQ6(validPriceScope);
         renderQ7(validPriceScope);
+        renderQ8(records);
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
@@ -2273,6 +2711,7 @@
         document.querySelector("#q5-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q6-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q7-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#q8-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
