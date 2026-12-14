@@ -39,8 +39,20 @@
     }
 
     .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       border-bottom: 1px solid var(--line);
       background: white;
+      box-shadow: 0 0.25rem 0.75rem rgb(23 32 51 / 0.08);
+    }
+
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      .site-header {
+        background: rgb(255 255 255 / 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
     }
 
     .header-inner {
@@ -54,7 +66,6 @@
       justify-content: space-between;
       gap: 1.5rem;
       min-height: 4.25rem;
-      border-bottom: 1px solid var(--line);
     }
 
     .site-name {
@@ -97,7 +108,7 @@
     .questions-dropdown {
       position: absolute;
       z-index: 10;
-      top: 100%;
+      top: calc(100% + 1.5rem);
       left: 0;
       display: none;
       min-width: 8rem;
@@ -107,6 +118,15 @@
       border-radius: 0.55rem;
       background: white;
       box-shadow: 0 0.5rem 1.25rem rgb(23 32 51 / 0.12);
+    }
+
+    .questions-dropdown::before {
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      left: 0;
+      height: 1.5rem;
+      content: "";
     }
 
     .questions-nav-item:hover .questions-dropdown,
@@ -129,6 +149,11 @@
 
     .hero {
       padding: clamp(2.5rem, 6vw, 4.75rem) 0 2.5rem;
+    }
+
+    .hero-shell {
+      border-bottom: 1px solid var(--line);
+      background: white;
     }
 
     .eyebrow {
@@ -199,9 +224,10 @@
       font-size: 0.75rem;
     }
 
+    main > section[id] { scroll-margin-top: 7rem; }
+
     .q1-section {
       margin: 0;
-      scroll-margin-top: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 0.75rem;
       background: white;
@@ -217,7 +243,6 @@
 
     .q2-section {
       margin: 1.25rem 0 0;
-      scroll-margin-top: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 0.75rem;
       background: white;
@@ -233,7 +258,6 @@
 
     .q3-section {
       margin: 1.25rem 0 0;
-      scroll-margin-top: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 0.75rem;
       background: white;
@@ -436,6 +460,8 @@
       }
 
       .section-nav { justify-content: flex-start; }
+      .questions-dropdown { top: calc(100% + 1rem); }
+      .questions-dropdown::before { height: 1rem; }
       .q2-legend { margin-left: 0; }
       .hero { padding: 2.25rem 0 1.75rem; }
       .stat { padding: 0.85rem; }
@@ -474,9 +500,13 @@
           <a href="#methods">Methods</a>
         </nav>
       </div>
+    </div>
+  </header>
+  <section class="hero-shell" aria-labelledby="page-title">
+    <div class="header-inner">
       <div class="hero">
         <p class="eyebrow">A data-journalism report</p>
-        <h1>What Homes Sell For Around America's College Campuses</h1>
+        <h1 id="page-title">What Homes Sell For Around America's College Campuses</h1>
         <p class="subtitle">This analysis covers home sales across 11 U.S. university markets. Standard metrics use the inclusive $10,000–$5,000,000 valid-price scope, and the site answers 10 core business questions.</p>
         <div class="stats-grid" aria-label="Dataset-wide summary statistics" aria-live="polite">
           <div class="stat">
@@ -502,7 +532,7 @@
         </div>
       </div>
     </div>
-  </header>
+  </section>
 
   <main>
     <section class="q1-section" id="questions" aria-labelledby="q1-title">
