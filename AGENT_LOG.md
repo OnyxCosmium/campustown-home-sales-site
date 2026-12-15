@@ -251,3 +251,8 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 
 - **Agent produced:** Added URL query-parameter syncing and restoration for Explore city and basement filters, with invalid filter values ignored and reset returning to the base URL while retaining the page hash. Added a Copy Filtered Link button with brief copy confirmation.
 - **Checked or changed:** Browser-tested restored city/basement state, invalid-value cleanup, filter updates without history entries, reset with the hash preserved, copy confirmation, and unchanged Q1–Q6 results.
+
+## 2026-12-15: Completing Explore Filters, Themes, and Methods
+
+- **Agent produced:** Added campus, city, year, bedroom, price, and synced distance filters; dark mode; Data & Methods documentation; and sortable Explore results.
+- **Checked or changed:** Browser-tested filter combinations, URL restore/reset, map-city sync, both distance controls, table sorting, the empty state, dark-mode persistence, and unchanged Q1–Q6 outputs. Verified responsive layouts at 320px and 768px; external CDN requests were unavailable, so the bundled map fallback was used.

@@ -7,8 +7,22 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script>
+    (() => {
+      let theme;
+      try {
+        theme = localStorage.getItem("campus-home-sales-theme");
+      } catch {
+        theme = null;
+      }
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -17,8 +31,23 @@
       --line: #dfe3eb;
       --accent: #b95f33;
       --page: #f7f8fa;
-      --font-body: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-display: "Lora", Georgia, "Times New Roman", serif;
+      --surface: #fff;
+      --control: #fff;
+      --grid: #edf0f4;
+      --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e8edf5;
+      --muted: #aeb9ca;
+      --line: #39475b;
+      --accent: #ee9a70;
+      --page: #101722;
+      --surface: #192332;
+      --control: #202c3d;
+      --grid: #2b3748;
     }
 
     * { box-sizing: border-box; }
@@ -76,6 +105,25 @@
       letter-spacing: -0.02em;
       text-decoration: none;
       white-space: nowrap;
+    }
+
+    .theme-toggle {
+      min-height: 2.25rem;
+      border: 1px solid rgb(220 229 241 / 0.55);
+      border-radius: 999px;
+      background: transparent;
+      color: white;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+      font: 600 0.8rem var(--font-body);
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover,
+    .theme-toggle:focus-visible {
+      background: rgb(255 255 255 / 0.12);
+      outline: 2px solid white;
+      outline-offset: 2px;
     }
 
     .section-nav {
@@ -188,7 +236,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       border: 1px solid var(--line);
       border-radius: 0.7rem;
-      background: #fff;
+      background: var(--surface);
       box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.04);
     }
 
@@ -247,6 +295,23 @@
       scroll-margin-top: 7rem;
     }
 
+    .methods-section {
+      margin-top: 1.25rem !important;
+    }
+
+    .methods-section h3 {
+      margin: 1.1rem 0 0.25rem;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+    }
+
+    .methods-section p {
+      max-width: 58rem;
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
     .explore-section h2 {
       margin: 0;
       font-family: var(--font-display);
@@ -303,6 +368,133 @@
       margin: 0;
       color: var(--muted);
       font-size: 0.78rem;
+    }
+
+    .explore-number-control {
+      display: grid;
+      gap: 0.3rem;
+      min-width: 8.5rem;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .explore-number-control input {
+      width: 100%;
+      min-height: 2.6rem;
+      border: 1px solid #aeb7c5;
+      border-radius: 0.5rem;
+      background: var(--control);
+      color: var(--ink);
+      padding: 0.45rem 0.65rem;
+      font: 500 0.9rem var(--font-body);
+    }
+
+    .explore-range-control {
+      display: grid;
+      gap: 0.15rem;
+      flex: 1 1 100%;
+      max-width: 34rem;
+      padding: 0.1rem 0;
+    }
+
+    .explore-distance-inputs { margin: 0; }
+
+    .explore-range-shell {
+      position: relative;
+      height: 2.2rem;
+      margin: 0 0.55rem;
+      touch-action: pan-y;
+    }
+
+    .explore-range-track,
+    .explore-range-fill {
+      position: absolute;
+      top: 50%;
+      height: 0.4rem;
+      border-radius: 999px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .explore-range-track { right: 0; left: 0; background: var(--grid); }
+    .explore-range-fill {
+      left: var(--range-start, 0%);
+      width: calc(var(--range-end, 100%) - var(--range-start, 0%));
+      background: var(--accent);
+    }
+
+    .explore-range-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .explore-range-input.is-active { z-index: 3; }
+    .explore-range-input::-webkit-slider-runnable-track,
+    .explore-range-input::-moz-range-track { height: 0.4rem; background: transparent; }
+    .explore-range-input::-webkit-slider-thumb {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: -0.38rem;
+      appearance: none;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      cursor: grab;
+      pointer-events: auto;
+    }
+    .explore-range-input::-moz-range-thumb {
+      width: 0.9rem;
+      height: 0.9rem;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      cursor: grab;
+      pointer-events: auto;
+    }
+    .explore-range-input:focus-visible::-webkit-slider-thumb,
+    .explore-range-input:focus-visible::-moz-range-thumb {
+      outline: 3px solid rgb(185 95 51 / 0.4);
+      outline-offset: 3px;
+    }
+
+    .explore-range-labels {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0.55rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .explore-sort {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+    }
+
+    .explore-sort:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .explore-empty {
+      padding: 1rem;
+      color: var(--muted);
+      text-align: center !important;
     }
 
     .explore-filter-row {
@@ -372,13 +564,13 @@
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 0.6rem;
-      background: #edf1f3;
+      background: var(--page);
     }
 
     #explore-map {
       width: 100%;
       height: clamp(18rem, 54vw, 31rem);
-      background: #edf1f3;
+      background: var(--page);
     }
 
     .explore-map-status {
@@ -1507,8 +1699,57 @@
       overflow: visible;
     }
 
-    .grid-line { stroke: #edf0f4; stroke-width: 1; }
+    .grid-line { stroke: var(--grid); stroke-width: 1; }
     .chart-label { fill: var(--muted); font-size: 12px; }
+
+    :root[data-theme="dark"] .q1-section,
+    :root[data-theme="dark"] .explore-section,
+    :root[data-theme="dark"] .q2-section,
+    :root[data-theme="dark"] .q3-section,
+    :root[data-theme="dark"] .q4-section,
+    :root[data-theme="dark"] .q5-section,
+    :root[data-theme="dark"] .q6-section,
+    :root[data-theme="dark"] .q7-section,
+    :root[data-theme="dark"] .q8-section,
+    :root[data-theme="dark"] .q9-section,
+    :root[data-theme="dark"] .q10-section,
+    :root[data-theme="dark"] .insights-section {
+      background: var(--surface);
+    }
+
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] input,
+    :root[data-theme="dark"] .explore-reset,
+    :root[data-theme="dark"] .explore-copy-link,
+    :root[data-theme="dark"] .questions-dropdown {
+      border-color: var(--line);
+      background-color: var(--control);
+      color: var(--ink);
+    }
+
+    :root[data-theme="dark"] .leaflet-tooltip {
+      border-color: var(--line);
+      background: var(--control);
+      color: var(--ink);
+    }
+
+    :root[data-theme="dark"] .leaflet-tooltip-top:before { border-top-color: var(--control); }
+    :root[data-theme="dark"] .explore-range-input { background: transparent; }
+    :root[data-theme="dark"] .explore-reset:hover,
+    :root[data-theme="dark"] .explore-reset:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #172033;
+    }
+
+    :root[data-theme="dark"] .questions-dropdown a { color: var(--ink); }
+    :root[data-theme="dark"] .questions-dropdown a:hover,
+    :root[data-theme="dark"] .questions-dropdown a:focus-visible { background: #2b394c; }
+    :root[data-theme="dark"] .explore-active { background: #3a2a27; }
+    :root[data-theme="dark"] .q7-bar-zero,
+    :root[data-theme="dark"] .q9-bar-zero { fill: #445166; }
+    :root[data-theme="dark"] .q2-link,
+    :root[data-theme="dark"] .q5-stem-neutral { stroke: #75839a; }
 
     footer {
       margin-top: 2rem;
@@ -1585,6 +1826,7 @@
           <a href="#explore">Explore</a>
           <a href="#insights">Insights</a>
           <a href="#methods">Methods</a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
         </nav>
       </div>
     </div>
@@ -1649,6 +1891,35 @@
       </div>
       <p class="explore-scope" id="explore-scope">Loading live market summary…</p>
       <div class="explore-controls" aria-label="Explore filters">
+        <label class="explore-feature-control" for="explore-campus">
+          Campus Area
+          <select id="explore-campus" aria-label="Filter by campus area">
+            <option value="">All Campuses</option>
+          </select>
+        </label>
+        <label class="explore-feature-control" for="explore-city">
+          City
+          <select id="explore-city" aria-label="Filter by city">
+            <option value="">All Cities</option>
+          </select>
+        </label>
+        <label class="explore-feature-control" for="explore-year">
+          Sale Year
+          <select id="explore-year" aria-label="Filter by sale year">
+            <option value="">All Years</option>
+          </select>
+        </label>
+        <label class="explore-feature-control" for="explore-bedrooms">
+          Bedrooms
+          <select id="explore-bedrooms" aria-label="Filter by bedrooms">
+            <option value="">Any</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5+</option>
+          </select>
+        </label>
         <label class="explore-feature-control" for="explore-basement">
           Basement
           <select id="explore-basement" aria-describedby="explore-filter-help">
@@ -1658,8 +1929,35 @@
             <option value="unknown">Unknown (loading count)</option>
           </select>
         </label>
+        <label class="explore-number-control" for="explore-min-price">
+        Min Price ($10,000–$5,000,000)
+          <input id="explore-min-price" type="number" min="10000" max="5000000" step="1000" value="10000" inputmode="numeric">
+        </label>
+        <label class="explore-number-control" for="explore-max-price">
+          Max Price ($10,000–$5,000,000)
+          <input id="explore-max-price" type="number" min="10000" max="5000000" step="1000" value="5000000" inputmode="numeric">
+        </label>
+        <div class="explore-range-control" role="group" aria-label="Distance to campus range">
+          <div class="explore-controls explore-distance-inputs">
+            <label class="explore-number-control" for="explore-min-miles">
+              Min Miles
+              <input id="explore-min-miles" type="number" min="0" step="0.1" value="0" inputmode="decimal">
+            </label>
+            <label class="explore-number-control" for="explore-max-miles">
+              Max Miles
+              <input id="explore-max-miles" type="number" min="0" step="0.1" value="15.1" inputmode="decimal">
+            </label>
+          </div>
+          <div class="explore-range-shell" id="explore-range-shell">
+            <div class="explore-range-track" aria-hidden="true"></div>
+            <div class="explore-range-fill" aria-hidden="true"></div>
+            <input class="explore-range-input" id="explore-min-miles-slider" type="range" min="0" max="15.1" step="0.1" value="0" aria-label="Minimum miles to campus">
+            <input class="explore-range-input" id="explore-max-miles-slider" type="range" min="0" max="15.1" step="0.1" value="15.1" aria-label="Maximum miles to campus">
+          </div>
+          <div class="explore-range-labels" aria-hidden="true"><span>0 mi</span><span id="explore-mile-limit">15.1 mi</span></div>
+        </div>
         <p class="explore-filter-help" id="explore-filter-help">
-          Counts are valid-price sales in the current market scope. Blank, missing, or "Unknown" basement values count as Unknown, never No.
+          Filters apply together. When distance is narrowed, rows with blank or non-numeric miles are excluded. Blank basement values count as Unknown, never No.
         </p>
       </div>
       <div class="explore-filter-row">
@@ -1680,11 +1978,11 @@
         <table class="explore-table" aria-label="Explore market breakdown">
           <thead>
             <tr>
-              <th scope="col">City</th>
-              <th scope="col">Median Sale Price</th>
-              <th scope="col">Valid Sales</th>
-              <th scope="col">Median Price / Sq. Ft.</th>
-              <th scope="col">Median Days on Market</th>
+              <th scope="col"><button class="explore-sort" type="button" data-sort="city">City</button></th>
+              <th scope="col" aria-sort="descending"><button class="explore-sort" type="button" data-sort="medianPrice">Median Sale Price</button></th>
+              <th scope="col"><button class="explore-sort" type="button" data-sort="sales">Valid Sales</button></th>
+              <th scope="col"><button class="explore-sort" type="button" data-sort="medianPricePerSqft">Median Price / Sq. Ft.</button></th>
+              <th scope="col"><button class="explore-sort" type="button" data-sort="medianDaysOnMarket">Median Days on Market</button></th>
             </tr>
           </thead>
           <tbody id="explore-table-body"></tbody>
@@ -1949,6 +2247,19 @@
         <p>I prefer the coding-agent approach for delivering this polished, interactive site because it coordinates analysis, presentation, and navigation in one place. A Jupyter notebook with pandas still shines for quick exploratory slicing and independent checks of medians, counts, or edge cases before accepting a result. The strongest workflow here is agent-assisted implementation with notebook-style verification: let the agent handle the connected interface, and keep a person responsible for validating assumptions and the numbers users will see.</p>
       </div>
     </section>
+    <section class="explore-section methods-section" id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Data &amp; Methods</h2>
+      <h3>Valid Price Scope</h3>
+      <p>Standard price analyses include sale prices from $10,000 to $5,000,000, inclusive: 35,371 of 35,442 rows. Q2 uses all rows with numeric sale prices, and Q3 reports an all-rows rank alongside the valid-price rank. Q9 uses all 35,436 rows with a valid <code>sale_date</code>, without a sale-price filter.</p>
+      <h3>Key &amp; Deduplication Rule</h3>
+      <p><code>listing_id</code> is the unique key. Street addresses are never used to deduplicate sales; multiple listings at one address remain separate rows.</p>
+      <h3>Days on Market</h3>
+      <p>Days on market is <code>contract_date</code> minus <code>list_date</code>, in days. Rows missing either date are excluded; blank dates are never treated as zero.</p>
+      <h3>Missing Values &amp; Outliers</h3>
+      <p>For Q6, a tax value is included only when <code>0 &lt; tax_annual_amount &lt; 10% of sale_price</code>. Blank home features are <strong>Unknown</strong>, never No. Bedroom-specific analyses exclude blank or non-numeric <code>bedrooms</code>, and distance-restricted analyses exclude blank or non-numeric <code>miles_to_campus</code>; an unrestricted distance range does not discard rows with missing distance.</p>
+      <h3>Dataset Citation</h3>
+      <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    </section>
     <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
 
     <footer>
@@ -2130,14 +2441,51 @@
       const copyLinkButton = document.querySelector("#explore-copy-link");
       const copyStatus = document.querySelector("#explore-copy-status");
       const basementFilter = document.querySelector("#explore-basement");
+      const campusFilter = document.querySelector("#explore-campus");
+      const cityFilter = document.querySelector("#explore-city");
+      const yearFilter = document.querySelector("#explore-year");
+      const bedroomsFilter = document.querySelector("#explore-bedrooms");
+      const minPriceInput = document.querySelector("#explore-min-price");
+      const maxPriceInput = document.querySelector("#explore-max-price");
+      const minMilesInput = document.querySelector("#explore-min-miles");
+      const maxMilesInput = document.querySelector("#explore-max-miles");
+      const minMilesSlider = document.querySelector("#explore-min-miles-slider");
+      const maxMilesSlider = document.querySelector("#explore-max-miles-slider");
+      const rangeShell = document.querySelector("#explore-range-shell");
       const chartTitle = document.querySelector("#explore-chart-title");
       const chart = document.querySelector("#explore-chart");
       const tableBody = document.querySelector("#explore-table-body");
+      const sortButtons = [...document.querySelectorAll(".explore-sort")];
       const mapElement = document.querySelector("#explore-map");
       const mapStatus = document.querySelector("#explore-map-status");
       const query = new URLSearchParams(window.location.search);
       const requestedCity = query.getAll("city");
       const requestedBasement = query.getAll("basement");
+      const campuses = [...new Set(validRecords.map(({ campus }) => campus))]
+        .sort((a, b) => a.localeCompare(b));
+      const years = [...new Set(validRecords.map(({ saleDate }) => {
+        const date = parseIsoDate(saleDate);
+        return date ? date.getUTCFullYear() : null;
+      }).filter((year) => year !== null))].sort((a, b) => b - a);
+      const numericMiles = validRecords
+        .map(({ milesToCampus }) => milesToCampus)
+        .filter(Number.isFinite);
+      const maxMiles = Math.ceil(Math.max(...numericMiles, 0) * 10) / 10;
+      const mileLimitLabel = document.querySelector("#explore-mile-limit");
+      const requestedNumber = (name, fallback, min, max) => {
+        const values = query.getAll(name);
+        if (values.length !== 1 || values[0].trim() === "") return fallback;
+        const value = Number(values[0]);
+        return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+      };
+      for (const campus of campuses) campusFilter.append(new Option(campus, campus));
+      for (const market of markets) cityFilter.append(new Option(market.city, market.city));
+      for (const year of years) yearFilter.append(new Option(String(year), String(year)));
+      for (const input of [minMilesInput, maxMilesInput, minMilesSlider, maxMilesSlider]) {
+        input.min = "0";
+        input.max = String(maxMiles);
+      }
+      mileLimitLabel.textContent = `${maxMiles.toFixed(1)} mi`;
       let activeCity = requestedCity.length === 1
         && markets.some(({ city }) => city === requestedCity[0])
         ? requestedCity[0]
@@ -2148,20 +2496,66 @@
       basementFilter.value = ["any", "yes", "no", "unknown"].includes(basementValue)
         ? basementValue
         : "any";
+      const requestedCampus = query.getAll("campus");
+      campusFilter.value = requestedCampus.length === 1 && campuses.includes(requestedCampus[0])
+        ? requestedCampus[0]
+        : "";
+      const requestedSelectedCity = query.getAll("city");
+      cityFilter.value = activeCity && requestedSelectedCity.length === 1 ? activeCity : "";
+      const requestedYear = query.getAll("year");
+      yearFilter.value = requestedYear.length === 1 && years.includes(Number(requestedYear[0]))
+        ? requestedYear[0]
+        : "";
+      const requestedBedrooms = query.getAll("bedrooms");
+      bedroomsFilter.value = requestedBedrooms.length === 1
+        && ["1", "2", "3", "4", "5"].includes(requestedBedrooms[0])
+        ? requestedBedrooms[0]
+        : "";
+      const priceMin = requestedNumber("minPrice", 10000, 10000, 5000000);
+      const priceMax = requestedNumber("maxPrice", 5000000, 10000, 5000000);
+      minPriceInput.value = String(Math.min(priceMin, priceMax));
+      maxPriceInput.value = String(Math.max(priceMin, priceMax));
+      const milesMin = Math.round(requestedNumber("minMiles", 0, 0, maxMiles) * 10) / 10;
+      const milesMax = Math.round(requestedNumber("maxMiles", maxMiles, 0, maxMiles) * 10) / 10;
+      minMilesInput.value = String(Math.min(milesMin, milesMax));
+      maxMilesInput.value = String(Math.max(milesMin, milesMax));
+      minMilesSlider.value = minMilesInput.value;
+      maxMilesSlider.value = maxMilesInput.value;
+      rangeShell.style.setProperty("--range-start", `${Number(minMilesInput.value) / maxMiles * 100}%`);
+      rangeShell.style.setProperty("--range-end", `${Number(maxMilesInput.value) / maxMiles * 100}%`);
+      let sortKey = "medianPrice";
+      let sortDirection = "desc";
       let map = null;
       const leafletMarkers = new Map();
       const maxSales = Math.max(...markets.map(({ prices }) => prices.length));
 
       const syncExploreUrl = () => {
         const url = new URL(window.location.href);
-        url.searchParams.delete("city");
-        url.searchParams.delete("basement");
+        for (const name of [
+          "city", "basement", "campus", "year", "bedrooms",
+          "minPrice", "maxPrice", "minMiles", "maxMiles"
+        ]) url.searchParams.delete(name);
         if (activeCity !== null) url.searchParams.set("city", activeCity);
         if (basementFilter.value !== "any") {
           url.searchParams.set(
             "basement",
             `${basementFilter.value[0].toUpperCase()}${basementFilter.value.slice(1)}`
           );
+        }
+        if (campusFilter.value) url.searchParams.set("campus", campusFilter.value);
+        if (yearFilter.value) url.searchParams.set("year", yearFilter.value);
+        if (bedroomsFilter.value) url.searchParams.set("bedrooms", bedroomsFilter.value);
+        if (Number(minPriceInput.value) !== 10000) {
+          url.searchParams.set("minPrice", minPriceInput.value);
+        }
+        if (Number(maxPriceInput.value) !== 5000000) {
+          url.searchParams.set("maxPrice", maxPriceInput.value);
+        }
+        if (Number(minMilesInput.value) !== 0) {
+          url.searchParams.set("minMiles", Number(minMilesInput.value).toFixed(1));
+        }
+        if (Number(maxMilesInput.value) !== maxMiles) {
+          url.searchParams.set("maxMiles", Number(maxMilesInput.value).toFixed(1));
         }
         window.history.replaceState(
           window.history.state,
@@ -2179,9 +2573,32 @@
       const renderBreakdown = () => {
         syncExploreUrl();
         const selectedFeature = basementFilter.value;
-        const marketScopeRecords = validRecords.filter((record) =>
-          activeCity === null || `${record.city}, ${record.state}` === activeCity
-        );
+        const minPrice = Number(minPriceInput.value);
+        const maxPrice = Number(maxPriceInput.value);
+        const minMiles = Number(minMilesInput.value);
+        const maxMilesValue = Number(maxMilesInput.value);
+        const distanceNarrowed = minMiles > 0 || maxMilesValue < maxMiles;
+        const matchesOtherFilters = (record) => {
+          const city = `${record.city}, ${record.state}`;
+          const date = parseIsoDate(record.saleDate);
+          return (activeCity === null || city === activeCity)
+            && (!campusFilter.value || record.campus === campusFilter.value)
+            && (!yearFilter.value || (date && date.getUTCFullYear() === Number(yearFilter.value)))
+            && (!bedroomsFilter.value || (
+              Number.isFinite(record.bedrooms)
+              && (bedroomsFilter.value === "5"
+                ? record.bedrooms >= 5
+                : record.bedrooms === Number(bedroomsFilter.value))
+            ))
+            && record.price >= minPrice
+            && record.price <= maxPrice
+            && (!distanceNarrowed || (
+              Number.isFinite(record.milesToCampus)
+              && record.milesToCampus >= minMiles
+              && record.milesToCampus <= maxMilesValue
+            ));
+        };
+        const marketScopeRecords = validRecords.filter(matchesOtherFilters);
         const featureCounts = { yes: 0, no: 0, unknown: 0 };
         for (const record of marketScopeRecords) {
           const category = featureValueCategory(record.basement);
@@ -2195,7 +2612,7 @@
         const visibleMarkets = markets.map((market) => {
           const matchingRecords = market.records.filter((record) => {
             const category = featureValueCategory(record.basement);
-            return (activeCity === null || market.city === activeCity)
+            return matchesOtherFilters(record)
               && (selectedFeature === "any" || category === selectedFeature);
           });
           if (!matchingRecords.length) return null;
@@ -2232,24 +2649,54 @@
           ? "N/A"
           : `${currencyPerSqft.format(medianPricePerSqft)}/sq. ft.`;
         summaryDays.textContent = medianDays === null ? "N/A" : `${formatDays(medianDays)} days`;
-        const featureLabel = selectedFeature === "any"
-          ? ""
-          : ` · Basement: ${selectedFeature[0].toUpperCase()}${selectedFeature.slice(1)}`;
-        activeLabel.textContent = `${activeCity ? `Filtered market: ${activeCity}` : "Showing all 18 markets"}${featureLabel}`;
-        resetButton.disabled = activeCity === null && selectedFeature === "any";
+        const activeFilters = [];
+        if (campusFilter.value) activeFilters.push(campusFilter.value);
+        if (activeCity) activeFilters.push(activeCity);
+        if (yearFilter.value) activeFilters.push(yearFilter.value);
+        if (bedroomsFilter.value) activeFilters.push(
+          bedroomsFilter.value === "5" ? "5+ bedrooms" : `${bedroomsFilter.value} bedrooms`
+        );
+        if (minPrice > 10000 || maxPrice < 5000000) {
+          activeFilters.push(`${currency.format(minPrice)}–${currency.format(maxPrice)}`);
+        }
+        if (distanceNarrowed) activeFilters.push(`${minMiles.toFixed(1)}–${maxMilesValue.toFixed(1)} mi`);
+        if (selectedFeature !== "any") {
+          activeFilters.push(`Basement: ${selectedFeature[0].toUpperCase()}${selectedFeature.slice(1)}`);
+        }
+        activeLabel.textContent = values.prices.length
+          ? (activeFilters.length ? `Filters: ${activeFilters.join(" · ")}` : "Showing all 18 markets")
+          : "No sales match these filters";
+        const filtersAreActive = activeFilters.length > 0;
+        resetButton.disabled = !filtersAreActive;
         const marketScope = activeCity ? activeCity : "All 18 cities";
-        const featureScope = selectedFeature === "any"
-          ? ""
-          : ` Basement filter: ${selectedFeature[0].toUpperCase()}${selectedFeature.slice(1)}.`;
+        const featureScope = activeFilters.length
+          ? ` Active filters: ${activeFilters.join("; ")}.`
+          : "";
         summaryScope.textContent =
           `${marketScope}: valid-price median and count use the inclusive $10,000–$5,000,000 scope.${featureScope} Price per sq. ft. excludes non-positive or missing living area. Days on market uses valid contract_date minus list_date pairs only.`;
 
         const sortedMarkets = [...visibleMarkets].sort((a, b) =>
-          b.medianPrice - a.medianPrice || a.city.localeCompare(b.city)
+          sortKey === "city"
+            ? (sortDirection === "asc" ? a.city.localeCompare(b.city) : b.city.localeCompare(a.city))
+            : sortKey === "sales"
+              ? (sortDirection === "asc" ? a.prices.length - b.prices.length : b.prices.length - a.prices.length)
+              : (() => {
+                const first = a[sortKey];
+                const second = b[sortKey];
+                if (first === null || second === null) {
+                  if (first === second) return a.city.localeCompare(b.city);
+                  return first === null ? 1 : -1;
+                }
+                return sortDirection === "asc"
+                  ? first - second || a.city.localeCompare(b.city)
+                  : second - first || a.city.localeCompare(b.city);
+              })()
         );
         chartTitle.textContent = activeCity
           ? `Median Sale Price: ${activeCity}`
-          : "Median Sale Price by City";
+          : campusFilter.value
+            ? `Median Sale Price: ${campusFilter.value}`
+            : "Median Sale Price by City";
         chart.setAttribute("aria-label", activeCity
           ? `Median sale price breakdown for ${activeCity}`
           : "Median sale price breakdown for all 18 cities");
@@ -2346,13 +2793,24 @@
             "text-anchor": "middle",
             class: "chart-label"
           }, "No sales match the selected filters."));
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.className = "explore-empty";
+          cell.colSpan = 5;
+          cell.textContent = "No sales match these filters. Try widening a filter or reset to show all markets.";
+          row.append(cell);
+          tableBody.append(row);
         }
 
         for (const [city, marker] of leafletMarkers) {
           const selected = city === activeCity;
+          const darkMode = document.documentElement.dataset.theme === "dark";
+          const markerColor = selected
+            ? (darkMode ? "#ee9a70" : "#b95f33")
+            : (darkMode ? "#c4d2e6" : "#13294b");
           marker.setStyle({
-            color: selected ? "#b95f33" : "#13294b",
-            fillColor: selected ? "#b95f33" : "#13294b",
+            color: markerColor,
+            fillColor: markerColor,
             weight: selected ? 4 : 2,
             fillOpacity: selected ? 0.95 : 0.78
           });
@@ -2366,15 +2824,99 @@
 
       const selectCity = (city) => {
         activeCity = activeCity === city ? null : city;
+        cityFilter.value = activeCity || "";
         renderBreakdown();
       };
 
       resetButton.addEventListener("click", () => {
         activeCity = null;
+        campusFilter.value = "";
+        cityFilter.value = "";
+        yearFilter.value = "";
+        bedroomsFilter.value = "";
         basementFilter.value = "any";
+        minPriceInput.value = "10000";
+        maxPriceInput.value = "5000000";
+        minMilesInput.value = "0";
+        maxMilesInput.value = String(maxMiles);
+        minMilesSlider.value = "0";
+        maxMilesSlider.value = String(maxMiles);
+        rangeShell.style.setProperty("--range-start", "0%");
+        rangeShell.style.setProperty("--range-end", "100%");
         renderBreakdown();
       });
-      basementFilter.addEventListener("change", renderBreakdown);
+      for (const select of [campusFilter, cityFilter, yearFilter, bedroomsFilter, basementFilter]) {
+        select.addEventListener("change", () => {
+          if (select === cityFilter) activeCity = cityFilter.value || null;
+          renderBreakdown();
+        });
+      }
+      for (const input of [minPriceInput, maxPriceInput]) {
+        input.addEventListener("input", () => {
+          const min = Number(minPriceInput.value);
+          const max = Number(maxPriceInput.value);
+          if (!Number.isFinite(min) || !Number.isFinite(max)) return;
+          if (input === minPriceInput && min > max) maxPriceInput.value = minPriceInput.value;
+          if (input === maxPriceInput && max < min) minPriceInput.value = maxPriceInput.value;
+          const minValue = Math.max(10000, Math.min(5000000, Number(minPriceInput.value)));
+          const maxValue = Math.max(10000, Math.min(5000000, Number(maxPriceInput.value)));
+          minPriceInput.value = String(minValue);
+          maxPriceInput.value = String(maxValue);
+          renderBreakdown();
+        });
+      }
+      const updateMiles = (changed) => {
+        let min = Number(minMilesInput.value);
+        let max = Number(maxMilesInput.value);
+        if (!Number.isFinite(min) || !Number.isFinite(max)) return;
+        min = Math.max(0, Math.min(maxMiles, Math.round(min * 10) / 10));
+        max = Math.max(0, Math.min(maxMiles, Math.round(max * 10) / 10));
+        if (min > max) {
+          if (changed === minMilesInput || changed === minMilesSlider) max = min;
+          else min = max;
+        }
+        minMilesInput.value = min.toFixed(1);
+        maxMilesInput.value = max.toFixed(1);
+        minMilesSlider.value = min.toFixed(1);
+        maxMilesSlider.value = max.toFixed(1);
+        rangeShell.style.setProperty("--range-start", `${min / maxMiles * 100}%`);
+        rangeShell.style.setProperty("--range-end", `${max / maxMiles * 100}%`);
+        renderBreakdown();
+      };
+      minMilesInput.addEventListener("input", () => updateMiles(minMilesInput));
+      maxMilesInput.addEventListener("input", () => updateMiles(maxMilesInput));
+      for (const slider of [minMilesSlider, maxMilesSlider]) {
+        slider.addEventListener("focus", () => {
+          for (const input of [minMilesSlider, maxMilesSlider]) {
+            input.classList.toggle("is-active", input === slider);
+          }
+        });
+        slider.addEventListener("input", () => {
+          const targetInput = slider === minMilesSlider ? minMilesInput : maxMilesInput;
+          targetInput.value = slider.value;
+          updateMiles(slider);
+        });
+      }
+      for (const button of sortButtons) {
+        button.addEventListener("click", () => {
+          if (sortKey === button.dataset.sort) {
+            sortDirection = sortDirection === "asc" ? "desc" : "asc";
+          } else {
+            sortKey = button.dataset.sort;
+            sortDirection = sortKey === "city" ? "asc" : "desc";
+          }
+          for (const sortButton of sortButtons) {
+            const active = sortButton === button;
+            sortButton.closest("th").setAttribute("aria-sort", active
+              ? (sortDirection === "asc" ? "ascending" : "descending")
+              : "none");
+            sortButton.textContent = sortButton.textContent.replace(/[▲▼]$/, "").trim()
+              + (active ? (sortDirection === "asc" ? " ▲" : " ▼") : "");
+          }
+          renderBreakdown();
+        });
+      }
+      document.addEventListener("themechange", renderBreakdown);
       copyLinkButton.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(window.location.href);
@@ -4501,6 +5043,27 @@
 
     const questionsNavItem = document.querySelector(".questions-nav-item");
     const questionsDropdown = document.querySelector(".questions-dropdown");
+    const themeToggle = document.querySelector("#theme-toggle");
+
+    const updateThemeToggle = () => {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+    };
+
+    updateThemeToggle();
+    themeToggle.addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      updateThemeToggle();
+      try {
+        localStorage.setItem("campus-home-sales-theme", theme);
+      } catch {
+        themeToggle.title = "Theme changed for this visit; browser storage is unavailable.";
+      }
+      document.dispatchEvent(new Event("themechange"));
+    });
 
     questionsDropdown.addEventListener("click", (event) => {
       if (event.target.closest("a")) {
