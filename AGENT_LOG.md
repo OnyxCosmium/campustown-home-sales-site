@@ -223,3 +223,9 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 - **Asked:** "Add an Explore Markets section (`id=\"explore\"`) and build Part 3, Feature 2: Interactive Campus & City Map Filter."
 - **Agent produced:** Added responsive Explore KPIs, an 18-city marker map with Carto light/dark basemaps and an interactive SVG fallback, plus a location-filtered median-price chart and table. The map filter is isolated from Q1–Q6. Updated the README with the new Days on Market and price-per-square-foot scopes.
 - **Checked or changed:** Browser-tested all 18 markers and breakdown rows, city selection/toggle/reset, computed KPIs, unchanged Q1 and Q6 results, Explore navigation offset, and no horizontal page overflow at 320px, 375px, or 768px. The test browser could not resolve external CDN hosts, so the SVG fallback provided and passed the marker interaction checks.
+
+## 2026-12-15: Fixing Explore Map Basemap and Sticky Header Overlap
+
+- **Asked:** "The map doesn't seem to be displaying an actual map, though the data points are present. It also overlaps the sticky header when scrolling up. Can you fix these two issues?"
+- **Agent produced:** Added a bundled Natural Earth state-outline SVG basemap to the fallback and tile-error paths, and raised the sticky header above Leaflet's panes and controls.
+- **Checked or changed:** Browser-verified the basemap asset renders with all market markers and that the sticky header stacks above the map while scrolling.
