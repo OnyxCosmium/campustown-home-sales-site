@@ -42,7 +42,7 @@
     .site-header {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 1200;
       border-bottom: 1px solid rgb(255 255 255 / 0.16);
       background: #13294b;
       box-shadow: 0 0.25rem 0.75rem rgb(19 41 75 / 0.22);
@@ -337,6 +337,8 @@
       height: 100%;
     }
 
+    .explore-map-fallback image { pointer-events: none; }
+
     .explore-map-fallback circle {
       fill: var(--accent);
       stroke: white;
@@ -353,13 +355,6 @@
     .explore-map-fallback circle:focus-visible {
       outline: 3px solid var(--ink);
       outline-offset: 3px;
-    }
-
-    .explore-map-fallback text {
-      fill: var(--ink);
-      font-size: 12px;
-      font-weight: 700;
-      pointer-events: none;
     }
 
     .explore-chart-title {
@@ -1455,7 +1450,7 @@
   <main>
     <section class="explore-section" id="explore" aria-labelledby="explore-title">
       <h2 id="explore-title">Explore Markets</h2>
-      <p class="explore-intro">Select a city marker to focus the live market summary and breakdown. Select it again or reset to see all 18 cities.</p>
+      <p class="explore-intro">Hover or focus a marker for its median price and sales count. Select a city marker to filter the summary and breakdown; select it again or reset to show all 18 cities.</p>
       <div class="explore-summary stats-grid" aria-label="Explore market summary" aria-live="polite">
         <div class="stat">
           <span class="stat-label">Median Sale Price</span>
@@ -2083,22 +2078,33 @@
       let fallbackSvg = null;
       const renderFallbackMarkers = () => {
         if (!fallbackSvg) return;
-        fallbackSvg.replaceChildren();
         const width = 900;
-        const height = 440;
-        const padding = 44;
-        const minLongitude = Math.min(...markets.map(({ medianLongitude }) => medianLongitude));
-        const maxLongitude = Math.max(...markets.map(({ medianLongitude }) => medianLongitude));
-        const minLatitude = Math.min(...markets.map(({ medianLatitude }) => medianLatitude));
-        const maxLatitude = Math.max(...markets.map(({ medianLatitude }) => medianLatitude));
+        const height = 520;
+        const cosLatitude = 0.788010753606722;
+        const minX = -98.25486231721959;
+        const maxX = -52.7688721916179;
+        const minLatitude = 25.079916;
+        const maxLatitude = 49.389285;
+        const scale = 18.90692051827956;
+        const offsetX = 20;
+        const offsetY = 30.192346233735464;
         const projectX = (longitude) =>
-          padding + (longitude - minLongitude) / (maxLongitude - minLongitude) * (width - padding * 2);
+          offsetX + (longitude * cosLatitude - minX) * scale;
         const projectY = (latitude) =>
-          padding + (maxLatitude - latitude) / (maxLatitude - minLatitude) * (height - padding * 2);
+          offsetY + (maxLatitude - latitude) * scale;
+        const backgroundImage = fallbackSvg.querySelector("image") || svgNode("image", {
+          href: "assets/us-states.svg",
+          x: "0",
+          y: "0",
+          width: String(width),
+          height: String(height),
+          preserveAspectRatio: "none"
+        });
+        fallbackSvg.replaceChildren(backgroundImage);
         fallbackSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
         fallbackSvg.setAttribute("preserveAspectRatio", "xMidYMid meet");
 
-        for (const [index, market] of markets.entries()) {
+        for (const market of markets) {
           const x = projectX(market.medianLongitude);
           const y = projectY(market.medianLatitude);
           const circle = svgNode("circle", {
@@ -2120,11 +2126,7 @@
               selectCity(market.city);
             }
           });
-          fallbackSvg.append(circle, svgNode("text", {
-            x: x + (index % 2 ? 9 : -9),
-            y: y + (index % 2 ? 15 : -9),
-            "text-anchor": index % 2 ? "start" : "end"
-          }, market.city.split(",")[0]));
+          fallbackSvg.append(circle);
         }
       };
 
@@ -2143,7 +2145,20 @@
           { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>', subdomains: "abcd", maxZoom: 20 }
         );
         let currentTiles = null;
+        let tileFallbackUsed = false;
+        const useOfflineBasemap = () => {
+          if (tileFallbackUsed) return;
+          tileFallbackUsed = true;
+          if (currentTiles) map.removeLayer(currentTiles);
+          window.L.imageOverlay(
+            "assets/us-states.svg",
+            [[25.079916, -124.686], [49.389285, -66.9]],
+            { interactive: false, opacity: 1 }
+          ).addTo(map);
+          mapStatus.textContent = "Offline state map shown; interactive city markers remain available.";
+        };
         const updateBasemap = () => {
+          if (tileFallbackUsed) return;
           const darkTheme = document.documentElement.dataset.theme === "dark"
             || document.body.dataset.theme === "dark"
             || document.documentElement.classList.contains("dark")
@@ -2152,9 +2167,7 @@
           if (currentTiles === nextTiles) return;
           if (currentTiles) map.removeLayer(currentTiles);
           currentTiles = nextTiles;
-          currentTiles.on("tileerror", () => {
-            mapStatus.textContent = "Basemap tiles unavailable; interactive city markers remain available.";
-          });
+          currentTiles.on("tileerror", useOfflineBasemap);
           currentTiles.addTo(map);
           mapStatus.textContent = "Select a city marker to filter Explore.";
         };
