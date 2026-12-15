@@ -240,3 +240,9 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 - **Asked:** "Read `index.html` first. Even when Leaflet loads from the CDN, CARTO's tile layer currently renders `\"API KEY REQUIRED\"` placeholder tiles on the live GitHub Pages site. Replace the CARTO tile URL with standard keyless OpenStreetMap tiles or render the bundled SVG directly, keep the basemap clean in light and dark modes, and document the tile fix."
 - **Agent produced:** Replaced CARTO tile requests with the standard keyless OpenStreetMap tile endpoint and required contributor attribution. Added dark-mode styling for map tiles and the bundled SVG fallback while retaining the offline fallback on tile errors.
 - **Checked or changed:** Verified the configured OSM tile URL and attribution, dark-mode filters on map basemaps, successful rendering of the bundled fallback with all 18 markers, and no remaining CARTO basemap references. External CDN access was unavailable in the test browser.
+
+## 2026-12-15: Adding Explore Basement Feature Filter
+
+- **Asked:** Add Part 3, Feature 4 to Explore with explicit Any, Yes, No, and Unknown choices, live Explore updates, filter counts, reset behavior, and no impact on Q1–Q6.
+- **Agent produced:** Added an accessible `has_basement` filter with counts for the selected market scope. `has_basement` values of 1/true/yes and 0/false/no map to Yes and No; blanks, nulls, empty strings, and explicit "Unknown" map only to Unknown, never No.
+- **Checked or changed:** Applied the selection alongside the map's city filter to all Explore KPI cards, chart, and results table. Reset / Show All Markets clears both controls; Q1–Q6 continue to use their original unfiltered inputs.

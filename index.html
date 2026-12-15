@@ -264,6 +264,47 @@
 
     .explore-summary { margin: 1rem 0; }
 
+    .explore-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 0.6rem 1rem;
+      margin: 0.75rem 0;
+    }
+
+    .explore-feature-control {
+      display: grid;
+      gap: 0.3rem;
+      width: min(100%, 22rem);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .explore-feature-control select {
+      width: 100%;
+      min-height: 2.6rem;
+      border: 1px solid #aeb7c5;
+      border-radius: 0.5rem;
+      background: white;
+      color: var(--ink);
+      padding: 0.45rem 0.65rem;
+      font: 500 0.9rem var(--font-body);
+    }
+
+    .explore-feature-control select:focus-visible {
+      outline: 3px solid rgb(185 95 51 / 0.35);
+      outline-offset: 2px;
+      border-color: var(--accent);
+    }
+
+    .explore-filter-help {
+      max-width: 32rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
     .explore-filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -1584,6 +1625,20 @@
         </div>
       </div>
       <p class="explore-scope" id="explore-scope">Loading live market summary…</p>
+      <div class="explore-controls" aria-label="Explore filters">
+        <label class="explore-feature-control" for="explore-basement">
+          Basement
+          <select id="explore-basement" aria-describedby="explore-filter-help">
+            <option value="any">Any</option>
+            <option value="yes">Yes (loading count)</option>
+            <option value="no">No (loading count)</option>
+            <option value="unknown">Unknown (loading count)</option>
+          </select>
+        </label>
+        <p class="explore-filter-help" id="explore-filter-help">
+          Counts are valid-price sales in the current market scope. Blank, missing, or "Unknown" basement values count as Unknown, never No.
+        </p>
+      </div>
       <div class="explore-filter-row">
         <span class="explore-active" id="explore-active-market" aria-live="polite">Showing all 18 markets</span>
         <button class="explore-reset" id="explore-reset" type="button">Reset / Show All Markets</button>
@@ -1940,6 +1995,14 @@
       return date;
     }
 
+    function featureValueCategory(value) {
+      const normalized = String(value ?? "").trim().toLowerCase();
+      if (["1", "true", "yes"].includes(normalized)) return "yes";
+      if (["0", "false", "no"].includes(normalized)) return "no";
+      if (normalized === "" || normalized === "unknown") return "unknown";
+      return null;
+    }
+
     function svgNode(name, attributes = {}, text = "") {
       const node = document.createElementNS("http://www.w3.org/2000/svg", name);
       for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
@@ -1996,10 +2059,12 @@
             latitudes: [],
             longitudes: [],
             pricesPerSqft: [],
-            daysOnMarket: []
+            daysOnMarket: [],
+            records: []
           });
         }
         const group = groups.get(city);
+        group.records.push(record);
         group.prices.push(record.price);
         if (Number.isFinite(record.latitude)) group.latitudes.push(record.latitude);
         if (Number.isFinite(record.longitude)) group.longitudes.push(record.longitude);
@@ -2037,6 +2102,7 @@
       const summaryScope = document.querySelector("#explore-scope");
       const activeLabel = document.querySelector("#explore-active-market");
       const resetButton = document.querySelector("#explore-reset");
+      const basementFilter = document.querySelector("#explore-basement");
       const chartTitle = document.querySelector("#explore-chart-title");
       const chart = document.querySelector("#explore-chart");
       const tableBody = document.querySelector("#explore-table-body");
@@ -2054,9 +2120,49 @@
       });
 
       const renderBreakdown = () => {
-        const visibleMarkets = activeCity
-          ? markets.filter(({ city }) => city === activeCity)
-          : markets;
+        const selectedFeature = basementFilter.value;
+        const marketScopeRecords = validRecords.filter((record) =>
+          activeCity === null || `${record.city}, ${record.state}` === activeCity
+        );
+        const featureCounts = { yes: 0, no: 0, unknown: 0 };
+        for (const record of marketScopeRecords) {
+          const category = featureValueCategory(record.basement);
+          if (category) featureCounts[category] += 1;
+        }
+        for (const category of ["yes", "no", "unknown"]) {
+          const option = basementFilter.querySelector(`option[value="${category}"]`);
+          option.textContent = `${category[0].toUpperCase()}${category.slice(1)} (${featureCounts[category].toLocaleString("en-US")})`;
+        }
+
+        const visibleMarkets = markets.map((market) => {
+          const matchingRecords = market.records.filter((record) => {
+            const category = featureValueCategory(record.basement);
+            return (activeCity === null || market.city === activeCity)
+              && (selectedFeature === "any" || category === selectedFeature);
+          });
+          if (!matchingRecords.length) return null;
+
+          const prices = matchingRecords.map(({ price }) => price);
+          const pricesPerSqft = matchingRecords
+            .filter(({ livingArea }) => Number.isFinite(livingArea) && livingArea > 0)
+            .map(({ price, livingArea }) => price / livingArea);
+          const daysOnMarket = matchingRecords.flatMap(({ listDate, contractDate }) => {
+            const listed = parseIsoDate(listDate);
+            const contracted = parseIsoDate(contractDate);
+            return listed && contracted
+              ? [Math.round((contracted.getTime() - listed.getTime()) / 86400000)]
+              : [];
+          });
+          return {
+            ...market,
+            prices,
+            pricesPerSqft,
+            daysOnMarket,
+            medianPrice: median(prices),
+            medianPricePerSqft: pricesPerSqft.length ? median(pricesPerSqft) : null,
+            medianDaysOnMarket: daysOnMarket.length ? median(daysOnMarket) : null
+          };
+        }).filter(Boolean);
         const values = valuesFor(visibleMarkets);
         const medianPrice = values.prices.length ? median(values.prices) : null;
         const medianPricePerSqft = values.pricesPerSqft.length ? median(values.pricesPerSqft) : null;
@@ -2068,11 +2174,17 @@
           ? "N/A"
           : `${currencyPerSqft.format(medianPricePerSqft)}/sq. ft.`;
         summaryDays.textContent = medianDays === null ? "N/A" : `${formatDays(medianDays)} days`;
-        activeLabel.textContent = activeCity ? `Filtered market: ${activeCity}` : "Showing all 18 markets";
-        resetButton.disabled = activeCity === null;
-        summaryScope.textContent = activeCity
-          ? `${activeCity}: valid-price median and count use the inclusive $10,000–$5,000,000 scope. Price per sq. ft. excludes non-positive or missing living area. Days on market uses valid contract_date minus list_date pairs only.`
-          : `All 18 cities: valid-price median and count use the inclusive $10,000–$5,000,000 scope. Price per sq. ft. excludes non-positive or missing living area. Days on market uses valid contract_date minus list_date pairs only.`;
+        const featureLabel = selectedFeature === "any"
+          ? ""
+          : ` · Basement: ${selectedFeature[0].toUpperCase()}${selectedFeature.slice(1)}`;
+        activeLabel.textContent = `${activeCity ? `Filtered market: ${activeCity}` : "Showing all 18 markets"}${featureLabel}`;
+        resetButton.disabled = activeCity === null && selectedFeature === "any";
+        const marketScope = activeCity ? activeCity : "All 18 cities";
+        const featureScope = selectedFeature === "any"
+          ? ""
+          : ` Basement filter: ${selectedFeature[0].toUpperCase()}${selectedFeature.slice(1)}.`;
+        summaryScope.textContent =
+          `${marketScope}: valid-price median and count use the inclusive $10,000–$5,000,000 scope.${featureScope} Price per sq. ft. excludes non-positive or missing living area. Days on market uses valid contract_date minus list_date pairs only.`;
 
         const sortedMarkets = [...visibleMarkets].sort((a, b) =>
           b.medianPrice - a.medianPrice || a.city.localeCompare(b.city)
@@ -2088,84 +2200,95 @@
         const right = 155;
         const top = 14;
         const rowHeight = 34;
-        const height = top * 2 + sortedMarkets.length * rowHeight + 42;
-        const plotWidth = width - left - right;
-        const axisMax = Math.ceil(Math.max(...sortedMarkets.map(({ medianPrice }) => medianPrice)) / 100000) * 100000;
-        const x = (price) => left + price / axisMax * plotWidth;
-        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
         chart.replaceChildren();
 
-        for (let step = 0; step <= 5; step += 1) {
-          const value = axisMax * step / 5;
-          const gridX = x(value);
-          chart.append(
-            svgNode("line", {
-              x1: gridX,
-              y1: top,
-              x2: gridX,
-              y2: top + sortedMarkets.length * rowHeight,
-              class: "grid-line"
-            }),
-            svgNode("text", {
-              x: gridX,
-              y: top + sortedMarkets.length * rowHeight + 20,
-              "text-anchor": "middle",
-              class: "chart-label"
-            }, compactCurrency(value))
-          );
-        }
-
         tableBody.replaceChildren();
-        sortedMarkets.forEach((market, index) => {
-          const y = top + index * rowHeight;
-          const barEnd = x(market.medianPrice);
-          const bar = svgNode("rect", {
-            x: left,
-            y: y + 4,
-            width: Math.max(1, barEnd - left),
-            height: 23,
-            rx: 4,
-            class: activeCity ? "explore-bar explore-bar-selected" : "explore-bar",
-            "aria-label": `${market.city}: median sale price ${currency.format(market.medianPrice)}, ${market.prices.length.toLocaleString("en-US")} valid-price sales`
-          });
-          bar.append(svgNode("title", {},
-            `${market.city}: ${currency.format(market.medianPrice)}; ${market.prices.length.toLocaleString("en-US")} valid-price sales`));
-          chart.append(
-            svgNode("text", {
-              x: left - 10,
-              y: y + 20,
-              "text-anchor": "end",
-              class: "chart-label"
-            }, market.city),
-            bar,
-            svgNode("text", {
-              x: Math.min(barEnd + 8, width - 8),
-              y: y + 20,
-              "text-anchor": "start",
-              class: "chart-label"
-            }, `${currency.format(market.medianPrice)} (n=${market.prices.length.toLocaleString("en-US")})`)
-          );
+        if (sortedMarkets.length) {
+          const height = top * 2 + sortedMarkets.length * rowHeight + 42;
+          const plotWidth = width - left - right;
+          const axisMax = Math.ceil(Math.max(...sortedMarkets.map(({ medianPrice }) => medianPrice)) / 100000) * 100000;
+          const x = (price) => left + price / axisMax * plotWidth;
+          chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-          const row = document.createElement("tr");
-          if (activeCity === market.city) row.className = "is-selected";
-          const cells = [
-            market.city,
-            currency.format(market.medianPrice),
-            market.prices.length.toLocaleString("en-US"),
-            market.medianPricePerSqft === null
-              ? "N/A"
-              : `${currencyPerSqft.format(market.medianPricePerSqft)}/sq. ft.`,
-            market.medianDaysOnMarket === null
-              ? "N/A"
-              : `${formatDays(market.medianDaysOnMarket)} days`
-          ];
-          for (const value of cells) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
+          for (let step = 0; step <= 5; step += 1) {
+            const value = axisMax * step / 5;
+            const gridX = x(value);
+            chart.append(
+              svgNode("line", {
+                x1: gridX,
+                y1: top,
+                x2: gridX,
+                y2: top + sortedMarkets.length * rowHeight,
+                class: "grid-line"
+              }),
+              svgNode("text", {
+                x: gridX,
+                y: top + sortedMarkets.length * rowHeight + 20,
+                "text-anchor": "middle",
+                class: "chart-label"
+              }, compactCurrency(value))
+            );
           }
-          tableBody.append(row);
-        });
+
+          sortedMarkets.forEach((market, index) => {
+            const y = top + index * rowHeight;
+            const barEnd = x(market.medianPrice);
+            const bar = svgNode("rect", {
+              x: left,
+              y: y + 4,
+              width: Math.max(1, barEnd - left),
+              height: 23,
+              rx: 4,
+              class: activeCity ? "explore-bar explore-bar-selected" : "explore-bar",
+              "aria-label": `${market.city}: median sale price ${currency.format(market.medianPrice)}, ${market.prices.length.toLocaleString("en-US")} valid-price sales`
+            });
+            bar.append(svgNode("title", {},
+              `${market.city}: ${currency.format(market.medianPrice)}; ${market.prices.length.toLocaleString("en-US")} valid-price sales`));
+            chart.append(
+              svgNode("text", {
+                x: left - 10,
+                y: y + 20,
+                "text-anchor": "end",
+                class: "chart-label"
+              }, market.city),
+              bar,
+              svgNode("text", {
+                x: Math.min(barEnd + 8, width - 8),
+                y: y + 20,
+                "text-anchor": "start",
+                class: "chart-label"
+              }, `${currency.format(market.medianPrice)} (n=${market.prices.length.toLocaleString("en-US")})`)
+            );
+
+            const row = document.createElement("tr");
+            if (activeCity === market.city) row.className = "is-selected";
+            const cells = [
+              market.city,
+              currency.format(market.medianPrice),
+              market.prices.length.toLocaleString("en-US"),
+              market.medianPricePerSqft === null
+                ? "N/A"
+                : `${currencyPerSqft.format(market.medianPricePerSqft)}/sq. ft.`,
+              market.medianDaysOnMarket === null
+                ? "N/A"
+                : `${formatDays(market.medianDaysOnMarket)} days`
+            ];
+            for (const value of cells) {
+              const cell = document.createElement("td");
+              cell.textContent = value;
+              row.append(cell);
+            }
+            tableBody.append(row);
+          });
+        } else {
+          chart.setAttribute("viewBox", `0 0 ${width} 60`);
+          chart.append(svgNode("text", {
+            x: width / 2,
+            y: 34,
+            "text-anchor": "middle",
+            class: "chart-label"
+          }, "No sales match the selected filters."));
+        }
 
         for (const [city, marker] of leafletMarkers) {
           const selected = city === activeCity;
@@ -2190,8 +2313,10 @@
 
       resetButton.addEventListener("click", () => {
         activeCity = null;
+        basementFilter.value = "any";
         renderBreakdown();
       });
+      basementFilter.addEventListener("change", renderBreakdown);
 
       let fallbackSvg = null;
       const renderFallbackMarkers = () => {
@@ -4211,6 +4336,7 @@
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
         const bedroomsIndex = headers.indexOf("beds");
+        const basementIndex = headers.indexOf("has_basement");
         const milesToCampusIndex = headers.indexOf("miles_to_campus");
         const records = rows.map((row) => ({
           city: row[cityIndex],
@@ -4221,6 +4347,7 @@
           saleDate: row[saleDateIndex],
           listDate: row[listDateIndex],
           contractDate: row[contractDateIndex],
+          basement: row[basementIndex],
           latitude: (() => {
             const value = row[latitudeIndex].trim();
             return value ? Number(value) : null;
