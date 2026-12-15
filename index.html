@@ -1132,9 +1132,8 @@
     .q7-table .q7-table-winner td:first-child { color: var(--accent); font-weight: 700; }
 
     .q8-control-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: end;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 10.5rem));
       gap: 0.75rem;
       margin: 0.9rem 0 0.25rem;
     }
@@ -1149,8 +1148,8 @@
       text-transform: uppercase;
     }
 
-    .q8-control-row input {
-      width: 10.5rem;
+    .q8-control-row input:not([type="range"]) {
+      width: 100%;
       height: 2.5rem;
       border: 1px solid #bdc5d2;
       border-radius: 0.45rem;
@@ -1160,29 +1159,123 @@
       font: 600 0.95rem var(--font-body);
     }
 
-    .q8-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      align-items: center;
-    }
-
-    .q8-preset {
-      min-height: 2.5rem;
-      border: 1px solid #bdc5d2;
-      border-radius: 999px;
-      background: white;
-      color: var(--ink);
-      padding: 0.45rem 0.75rem;
-      cursor: pointer;
-      font: 700 0.82rem var(--font-body);
-    }
-
-    .q8-preset:hover,
-    .q8-preset:focus-visible {
+    .q8-control-row input:not([type="range"]):focus-visible {
       border-color: var(--accent);
-      color: var(--accent);
-      outline: none;
+      outline: 3px solid rgb(185 95 51 / 0.2);
+      outline-offset: 2px;
+    }
+
+    .q8-range-control {
+      grid-column: 1 / -1;
+      min-width: 0;
+      padding: 0.15rem 0;
+    }
+
+    .q8-range-shell {
+      position: relative;
+      height: 2.25rem;
+      margin: 0 0.55rem;
+      touch-action: pan-y;
+    }
+
+    .q8-range-track,
+    .q8-range-fill {
+      position: absolute;
+      top: 50%;
+      height: 0.4rem;
+      border-radius: 999px;
+      transform: translateY(-50%);
+    }
+
+    .q8-range-track {
+      right: 0;
+      left: 0;
+      background: #e2e6ed;
+      pointer-events: none;
+    }
+
+    .q8-range-fill {
+      left: var(--range-start, 5%);
+      width: calc(var(--range-end, 10%) - var(--range-start, 5%));
+      background: var(--accent);
+      pointer-events: none;
+    }
+
+    .q8-range-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .q8-range-min { z-index: 2; }
+    .q8-range-max { z-index: 1; }
+    .q8-range-input.is-active { z-index: 3; }
+
+    .q8-range-input::-webkit-slider-runnable-track {
+      height: 0.4rem;
+      background: transparent;
+    }
+
+    .q8-range-input::-moz-range-track {
+      height: 0.4rem;
+      background: transparent;
+    }
+
+    .q8-range-input::-webkit-slider-thumb {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-top: -0.4rem;
+      appearance: none;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 1px 4px rgb(23 32 51 / 0.25);
+      cursor: grab;
+      pointer-events: auto;
+    }
+
+    .q8-range-input::-moz-range-thumb {
+      width: 0.95rem;
+      height: 0.95rem;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 1px 4px rgb(23 32 51 / 0.25);
+      cursor: grab;
+      pointer-events: auto;
+    }
+
+    .q8-range-input:hover::-webkit-slider-thumb,
+    .q8-range-input:hover::-moz-range-thumb {
+      background: #914522;
+    }
+
+    .q8-range-input:focus-visible::-webkit-slider-thumb,
+    .q8-range-input:focus-visible::-moz-range-thumb {
+      outline: 3px solid rgb(185 95 51 / 0.35);
+      outline-offset: 3px;
+    }
+
+    .q8-range-input:active::-webkit-slider-thumb,
+    .q8-range-input:active::-moz-range-thumb { cursor: grabbing; }
+
+    .q8-range-ticks {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.25rem;
+      margin: 0 0.55rem;
+      color: var(--muted);
+      font-size: clamp(0.65rem, 1.7vw, 0.78rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q8-range-ticks span {
+      white-space: nowrap;
     }
 
     .q8-validation {
@@ -1381,6 +1474,9 @@
       .q6-chart { min-width: 58rem; }
       .q7-chart { min-width: 58rem; }
       .q8-chart { min-width: 58rem; }
+      .q8-control-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .q8-control-row label { min-width: 0; font-size: 0.68rem; }
+      .q8-range-ticks { font-size: 0.65rem; }
       .q6-section { scroll-margin-top: 9rem; }
       .explore-section { scroll-margin-top: 9rem; }
       .q7-section { scroll-margin-top: 9rem; }
@@ -1515,6 +1611,9 @@
         </table>
       </div>
     </section>
+    <div class="interactive-questions-divider" aria-label="Numerical Questions">
+      <h2>Numerical Questions</h2>
+    </div>
     <section class="q1-section" id="questions" aria-labelledby="q1-title">
       <h2 id="q1-title">Q1: Highest Median Sale Price by City</h2>
       <p class="q1-answer" id="q1-answer" role="status">Loading the all-city median...</p>
@@ -1631,16 +1730,21 @@
       <h2 id="q8-title">Q8: Fastest-Selling City (Shortest Median Days on Market) by Price Range</h2>
       <div class="q8-control-row">
         <label for="q8-min-price">Minimum Sale Price ($)
-          <input id="q8-min-price" type="number" value="250000" min="0" max="5000000" step="10000" inputmode="numeric">
+          <input id="q8-min-price" type="text" value="250000" inputmode="decimal" autocomplete="off" aria-describedby="q8-validation">
         </label>
         <label for="q8-max-price">Maximum Sale Price ($)
-          <input id="q8-max-price" type="number" value="500000" min="0" max="5000000" step="10000" inputmode="numeric">
+          <input id="q8-max-price" type="text" value="500000" inputmode="decimal" autocomplete="off" aria-describedby="q8-validation">
         </label>
-        <div class="q8-presets" aria-label="Quick price-range presets">
-          <button class="q8-preset" type="button" data-min="100000" data-max="250000">$100k–$250k</button>
-          <button class="q8-preset" type="button" data-min="250000" data-max="500000">$250k–$500k</button>
-          <button class="q8-preset" type="button" data-min="500000" data-max="1000000">$500k–$1M</button>
-          <button class="q8-preset" type="button" data-min="1000000" data-max="5000000">$1M–$5M</button>
+        <div class="q8-range-control">
+          <div class="q8-range-shell" id="q8-range-shell">
+            <div class="q8-range-track" aria-hidden="true"></div>
+            <div class="q8-range-fill" aria-hidden="true"></div>
+            <input class="q8-range-input q8-range-min" id="q8-min-slider" type="range" min="0" max="5000000" step="25000" value="250000" aria-label="Minimum sale price">
+            <input class="q8-range-input q8-range-max" id="q8-max-slider" type="range" min="0" max="5000000" step="25000" value="500000" aria-label="Maximum sale price">
+          </div>
+          <div class="q8-range-ticks" aria-hidden="true">
+            <span>$0</span><span>$1M</span><span>$2M</span><span>$3M</span><span>$4M</span><span>$5M</span>
+          </div>
         </div>
       </div>
       <p class="q8-validation" id="q8-validation" aria-live="polite"></p>
@@ -3352,8 +3456,13 @@
       const chartTitle = document.querySelector("#q8-chart-title");
       const minInput = document.querySelector("#q8-min-price");
       const maxInput = document.querySelector("#q8-max-price");
+      const minSlider = document.querySelector("#q8-min-slider");
+      const maxSlider = document.querySelector("#q8-max-slider");
+      const rangeShell = document.querySelector("#q8-range-shell");
       const validation = document.querySelector("#q8-validation");
       const tableBody = document.querySelector("#q8-table-body");
+      const rangeLimit = 5000000;
+      const rangeStep = 25000;
       const tooltip = document.querySelector("#chart-tooltip");
       const currency = new Intl.NumberFormat("en-US", {
         style: "currency",
@@ -3366,21 +3475,55 @@
       const cityLabels = [...new Set(records.map(({ city, state }) => `${city}, ${state}`))]
         .sort((a, b) => a.localeCompare(b));
 
-      const update = () => {
-        let rawMin = Number(minInput.value);
-        let rawMax = Number(maxInput.value);
-        if (!Number.isFinite(rawMin)) rawMin = 0;
-        if (!Number.isFinite(rawMax)) rawMax = 0;
-        rawMin = Math.max(0, rawMin);
-        rawMax = Math.max(0, rawMax);
-        const minPrice = rawMin;
-        const maxPrice = Math.min(rawMax, 5000000);
+      const parsePrice = (value) => {
+        const normalized = value.replace(/[$,\s]/g, "");
+        if (!normalized || !/^-?\d*\.?\d+$/.test(normalized)) return null;
+        const amount = Number(normalized);
+        return Number.isFinite(amount) ? amount : null;
+      };
 
+      const update = (changedInput = null) => {
+        const parsedMin = parsePrice(minInput.value);
+        const parsedMax = parsePrice(maxInput.value);
+        let minPrice = parsedMin ?? 0;
+        let maxPrice = parsedMax ?? 0;
         const notes = [];
-        if (Number(minInput.value) < 0) notes.push("Negative values are clamped to $0.");
-        if (Number(maxInput.value) < 0) notes.push("Negative values are clamped to $0.");
-        if (Number(maxInput.value) > 5000000) notes.push("The maximum price is capped at $5,000,000.");
+        if (parsedMin === null) notes.push("Enter a valid minimum sale price.");
+        if (parsedMax === null) notes.push("Enter a valid maximum sale price.");
+        if (minPrice < 0) {
+          minPrice = 0;
+          minInput.value = "0";
+          notes.push("Minimum sale price is clamped to $0.");
+        }
+        if (maxPrice < 0) {
+          maxPrice = 0;
+          maxInput.value = "0";
+          notes.push("Maximum sale price is clamped to $0.");
+        }
+        if (minPrice > rangeLimit) {
+          minPrice = rangeLimit;
+          minInput.value = String(rangeLimit);
+          notes.push("Minimum sale price is capped at $5,000,000.");
+        }
+        if (maxPrice > rangeLimit) {
+          maxPrice = rangeLimit;
+          maxInput.value = String(rangeLimit);
+          notes.push("Maximum sale price is capped at $5,000,000.");
+        }
         if (minPrice > maxPrice) notes.push("Minimum sale price cannot be greater than maximum sale price.");
+        minInput.setAttribute("aria-invalid", String(parsedMin === null || minPrice > maxPrice));
+        maxInput.setAttribute("aria-invalid", String(parsedMax === null || minPrice > maxPrice));
+
+        let sliderMin = Math.round(minPrice / rangeStep) * rangeStep;
+        let sliderMax = Math.round(maxPrice / rangeStep) * rangeStep;
+        if (sliderMin > sliderMax) {
+          if (changedInput === minInput || changedInput === minSlider) sliderMin = sliderMax;
+          else sliderMax = sliderMin;
+        }
+        minSlider.value = String(sliderMin);
+        maxSlider.value = String(sliderMax);
+        rangeShell.style.setProperty("--range-start", `${sliderMin / rangeLimit * 100}%`);
+        rangeShell.style.setProperty("--range-end", `${sliderMax / rangeLimit * 100}%`);
         validation.textContent = notes.join(" ");
 
         chartTitle.textContent =
@@ -3581,13 +3724,23 @@
         }
       };
 
-      minInput.addEventListener("input", update);
-      maxInput.addEventListener("input", update);
-      document.querySelectorAll(".q8-preset").forEach((button) => {
-        button.addEventListener("click", () => {
-          minInput.value = button.dataset.min;
-          maxInput.value = button.dataset.max;
-          update();
+      minInput.addEventListener("input", () => update(minInput));
+      maxInput.addEventListener("input", () => update(maxInput));
+      const sliderInputs = [minSlider, maxSlider];
+      sliderInputs.forEach((slider) => {
+        slider.addEventListener("focus", () => {
+          sliderInputs.forEach((input) => input.classList.toggle("is-active", input === slider));
+        });
+        slider.addEventListener("pointerdown", () => {
+          sliderInputs.forEach((input) => input.classList.toggle("is-active", input === slider));
+        });
+        slider.addEventListener("input", () => {
+          const value = Number(slider.value);
+          if (slider === minSlider && value > Number(maxSlider.value)) slider.value = maxSlider.value;
+          if (slider === maxSlider && value < Number(minSlider.value)) slider.value = minSlider.value;
+          const input = slider === minSlider ? minInput : maxInput;
+          input.value = slider.value;
+          update(slider);
         });
       });
       update();
