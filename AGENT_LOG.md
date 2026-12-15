@@ -229,3 +229,9 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 - **Asked:** "The map doesn't seem to be displaying an actual map, though the data points are present. It also overlaps the sticky header when scrolling up. Can you fix these two issues?"
 - **Agent produced:** Added a bundled Natural Earth state-outline SVG basemap to the fallback and tile-error paths, and raised the sticky header above Leaflet's panes and controls.
 - **Checked or changed:** Browser-verified the basemap asset renders with all market markers and that the sticky header stacks above the map while scrolling.
+
+## 2026-12-15: Replacing CARTO Map Tiles with Keyless OpenStreetMap
+
+- **Asked:** "Read `index.html` first. Even when Leaflet loads from the CDN, CARTO's tile layer currently renders `\"API KEY REQUIRED\"` placeholder tiles on the live GitHub Pages site. Replace the CARTO tile URL with standard keyless OpenStreetMap tiles or render the bundled SVG directly, keep the basemap clean in light and dark modes, and document the tile fix."
+- **Agent produced:** Replaced CARTO tile requests with the standard keyless OpenStreetMap tile endpoint and required contributor attribution. Added dark-mode styling for map tiles and the bundled SVG fallback while retaining the offline fallback on tile errors.
+- **Checked or changed:** Verified the configured OSM tile URL and attribution, dark-mode filters on map basemaps, successful rendering of the bundled fallback with all 18 markers, and no remaining CARTO basemap references. External CDN access was unavailable in the test browser.

@@ -339,6 +339,20 @@
 
     .explore-map-fallback image { pointer-events: none; }
 
+    html.dark .explore-map-fallback image,
+    html[data-theme="dark"] .explore-map-fallback image,
+    body.dark .explore-map-fallback image,
+    body[data-theme="dark"] .explore-map-fallback image {
+      filter: invert(1) hue-rotate(180deg) saturate(0.65) brightness(0.9);
+    }
+
+    html.dark #explore-map .leaflet-tile-pane,
+    html[data-theme="dark"] #explore-map .leaflet-tile-pane,
+    body.dark #explore-map .leaflet-tile-pane,
+    body[data-theme="dark"] #explore-map .leaflet-tile-pane {
+      filter: invert(1) hue-rotate(180deg) saturate(0.65) brightness(0.9);
+    }
+
     .explore-map-fallback circle {
       fill: var(--accent);
       stroke: white;
@@ -2136,13 +2150,9 @@
           minZoom: 3,
           maxZoom: 12
         });
-        const lightTiles = window.L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-          { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>', subdomains: "abcd", maxZoom: 20 }
-        );
-        const darkTiles = window.L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-          { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>', subdomains: "abcd", maxZoom: 20 }
+        const osmTiles = window.L.tileLayer(
+          "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>', maxZoom: 19 }
         );
         let currentTiles = null;
         let tileFallbackUsed = false;
@@ -2153,17 +2163,13 @@
           window.L.imageOverlay(
             "assets/us-states.svg",
             [[25.079916, -124.686], [49.389285, -66.9]],
-            { interactive: false, opacity: 1 }
+            { interactive: false, opacity: 1, pane: "tilePane" }
           ).addTo(map);
           mapStatus.textContent = "Offline state map shown; interactive city markers remain available.";
         };
         const updateBasemap = () => {
           if (tileFallbackUsed) return;
-          const darkTheme = document.documentElement.dataset.theme === "dark"
-            || document.body.dataset.theme === "dark"
-            || document.documentElement.classList.contains("dark")
-            || document.body.classList.contains("dark");
-          const nextTiles = darkTheme ? darkTiles : lightTiles;
+          const nextTiles = osmTiles;
           if (currentTiles === nextTiles) return;
           if (currentTiles) map.removeLayer(currentTiles);
           currentTiles = nextTiles;
