@@ -246,3 +246,8 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 - **Asked:** Add Part 3, Feature 4 to Explore with explicit Any, Yes, No, and Unknown choices, live Explore updates, filter counts, reset behavior, and no impact on Q1–Q6.
 - **Agent produced:** Added an accessible `has_basement` filter with counts for the selected market scope. `has_basement` values of 1/true/yes and 0/false/no map to Yes and No; blanks, nulls, empty strings, and explicit "Unknown" map only to Unknown, never No.
 - **Checked or changed:** Applied the selection alongside the map's city filter to all Explore KPI cards, chart, and results table. Reset / Show All Markets clears both controls; Q1–Q6 continue to use their original unfiltered inputs.
+
+## 2026-12-15: Adding Shareable Explore Filters
+
+- **Agent produced:** Added URL query-parameter syncing and restoration for Explore city and basement filters, with invalid filter values ignored and reset returning to the base URL while retaining the page hash. Added a Copy Filtered Link button with brief copy confirmation.
+- **Checked or changed:** Browser-tested restored city/basement state, invalid-value cleanup, filter updates without history entries, reset with the hash preserved, copy confirmation, and unchanged Q1–Q6 results.
