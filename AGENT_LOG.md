@@ -217,3 +217,9 @@ Update the top navigation bar in `index.html` so that it stays pinned at the top
 
 - **Agent produced:** Added P1 on the impact of the $10,000-$5,000,000 sale-price rule, including CSV-computed before/after counts, Athens mean and rank changes, and Madison and State College rank changes. Added P2 reflecting on coding-agent implementation, human verification, and pandas exploration.
 - **Checked or changed:** Confirmed the rule excludes 71 of 35,442 rows and leaves 35,371 valid-price sales. Added the responsive comparison table and Insights section offset for sticky-header navigation. The Insights link now targets a heading styled to match the Interactive Questions divider.
+
+## 2026-12-15: Adding Explore Markets with Interactive City Map Filter
+
+- **Asked:** "Add an Explore Markets section (`id=\"explore\"`) and build Part 3, Feature 2: Interactive Campus & City Map Filter."
+- **Agent produced:** Added responsive Explore KPIs, an 18-city marker map with Carto light/dark basemaps and an interactive SVG fallback, plus a location-filtered median-price chart and table. The map filter is isolated from Q1–Q6. Updated the README with the new Days on Market and price-per-square-foot scopes.
+- **Checked or changed:** Browser-tested all 18 markers and breakdown rows, city selection/toggle/reset, computed KPIs, unchanged Q1 and Q6 results, Explore navigation offset, and no horizontal page overflow at 320px, 375px, or 768px. The test browser could not resolve external CDN hosts, so the SVG fallback provided and passed the marker interaction checks.

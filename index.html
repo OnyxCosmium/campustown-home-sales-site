@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       color-scheme: light;
@@ -235,6 +236,174 @@
       padding: clamp(1rem, 3vw, 1.75rem);
       box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
     }
+
+    .explore-section {
+      margin: 0 0 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: white;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      box-shadow: 0 0.35rem 1.25rem rgb(23 32 51 / 0.05);
+      scroll-margin-top: 7rem;
+    }
+
+    .explore-section h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+
+    .explore-intro,
+    .explore-scope {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .explore-intro { margin: 0.45rem 0 1rem; }
+    .explore-scope { margin: 0.65rem 0 1.1rem; }
+
+    .explore-summary { margin: 1rem 0; }
+
+    .explore-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 2.5rem;
+      margin: 0.75rem 0;
+    }
+
+    .explore-active {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2rem;
+      border-radius: 999px;
+      background: #f8ece6;
+      color: var(--accent);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .explore-reset {
+      min-height: 2.4rem;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: white;
+      color: var(--accent);
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font: 700 0.82rem var(--font-body);
+    }
+
+    .explore-reset:hover,
+    .explore-reset:focus-visible {
+      background: var(--accent);
+      color: white;
+      outline: none;
+    }
+
+    .explore-map-wrap {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 0.6rem;
+      background: #edf1f3;
+    }
+
+    #explore-map {
+      width: 100%;
+      height: clamp(18rem, 54vw, 31rem);
+      background: #edf1f3;
+    }
+
+    .explore-map-status {
+      position: absolute;
+      z-index: 500;
+      right: 0.6rem;
+      bottom: 0.6rem;
+      max-width: calc(100% - 1.2rem);
+      border-radius: 0.35rem;
+      background: rgb(255 255 255 / 0.94);
+      color: var(--muted);
+      padding: 0.3rem 0.5rem;
+      font-size: 0.72rem;
+      pointer-events: none;
+    }
+
+    .explore-map-fallback {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .explore-map-fallback circle {
+      fill: var(--accent);
+      stroke: white;
+      stroke-width: 2;
+      cursor: pointer;
+    }
+
+    .explore-map-fallback circle.is-active {
+      fill: var(--accent);
+      stroke: #13294b;
+      stroke-width: 4;
+    }
+
+    .explore-map-fallback circle:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .explore-map-fallback text {
+      fill: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .explore-chart-title {
+      margin: 1.2rem 0 0.45rem;
+      font-size: 1.05rem;
+    }
+
+    .explore-chart-scroll { overflow-x: auto; }
+    .explore-chart { min-width: 48rem; }
+    .explore-bar { fill: #99a3b1; }
+    .explore-bar-selected { fill: var(--accent); }
+
+    .explore-breakdown {
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+
+    .explore-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .explore-table th,
+    .explore-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.6rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .explore-table th:first-child,
+    .explore-table td:first-child { text-align: left; }
+
+    .explore-table th {
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .explore-table tr:last-child td { border-bottom: 0; }
+    .explore-table .is-selected td:first-child { color: var(--accent); font-weight: 700; }
 
     .q1-section h2 {
       margin: 0;
@@ -1204,6 +1373,7 @@
       .q7-chart { min-width: 58rem; }
       .q8-chart { min-width: 58rem; }
       .q6-section { scroll-margin-top: 9rem; }
+      .explore-section { scroll-margin-top: 9rem; }
       .q7-section { scroll-margin-top: 9rem; }
       .q8-section { scroll-margin-top: 9rem; }
       .q9-section { scroll-margin-top: 9rem; }
@@ -1283,6 +1453,59 @@
   </section>
 
   <main>
+    <section class="explore-section" id="explore" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore Markets</h2>
+      <p class="explore-intro">Select a city marker to focus the live market summary and breakdown. Select it again or reset to see all 18 cities.</p>
+      <div class="explore-summary stats-grid" aria-label="Explore market summary" aria-live="polite">
+        <div class="stat">
+          <span class="stat-label">Median Sale Price</span>
+          <strong class="stat-value" id="explore-median-price">—</strong>
+          <span class="stat-caption">Valid-price sales</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Total Valid Sales</span>
+          <strong class="stat-value" id="explore-valid-sales">—</strong>
+          <span class="stat-caption">$10,000–$5,000,000 inclusive</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Median Price / Sq. Ft.</span>
+          <strong class="stat-value" id="explore-price-per-sqft">—</strong>
+          <span class="stat-caption">Positive living area only</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Median Days on Market</span>
+          <strong class="stat-value" id="explore-days-on-market">—</strong>
+          <span class="stat-caption">Contract date minus list date</span>
+        </div>
+      </div>
+      <p class="explore-scope" id="explore-scope">Loading live market summary…</p>
+      <div class="explore-filter-row">
+        <span class="explore-active" id="explore-active-market" aria-live="polite">Showing all 18 markets</span>
+        <button class="explore-reset" id="explore-reset" type="button">Reset / Show All Markets</button>
+      </div>
+      <div class="explore-map-wrap">
+        <div id="explore-map" role="region" aria-label="Interactive map of all 18 college-town markets"></div>
+        <span class="explore-map-status" id="explore-map-status" aria-live="polite">Loading map…</span>
+      </div>
+      <h3 class="explore-chart-title" id="explore-chart-title">Median Sale Price by City</h3>
+      <div class="explore-chart-scroll">
+        <svg id="explore-chart" class="chart explore-chart" role="img" aria-label="Median sale price breakdown for all 18 cities"></svg>
+      </div>
+      <div class="explore-breakdown">
+        <table class="explore-table" aria-label="Explore market breakdown">
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              <th scope="col">Median Sale Price</th>
+              <th scope="col">Valid Sales</th>
+              <th scope="col">Median Price / Sq. Ft.</th>
+              <th scope="col">Median Days on Market</th>
+            </tr>
+          </thead>
+          <tbody id="explore-table-body"></tbody>
+        </table>
+      </div>
+    </section>
     <section class="q1-section" id="questions" aria-labelledby="q1-title">
       <h2 id="q1-title">Q1: Highest Median Sale Price by City</h2>
       <p class="q1-answer" id="q1-answer" role="status">Loading the all-city median...</p>
@@ -1540,6 +1763,7 @@
     </footer>
   </main>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     function parseCsv(text) {
       const rows = [];
@@ -1632,6 +1856,374 @@
       document.querySelector("#stat-campuses").textContent = campuses.size.toLocaleString("en-US");
       document.querySelector("#stat-median-price").textContent =
         currency.format(median(validRecords.map(({ price }) => price)));
+    }
+
+    function renderExplore(validRecords) {
+      const currency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const currencyPerSqft = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const formatDays = (value) => Number.isInteger(value)
+        ? value.toLocaleString("en-US")
+        : value.toFixed(1);
+      const groups = new Map();
+
+      for (const record of validRecords) {
+        const city = `${record.city}, ${record.state}`;
+        if (!groups.has(city)) {
+          groups.set(city, {
+            city,
+            prices: [],
+            latitudes: [],
+            longitudes: [],
+            pricesPerSqft: [],
+            daysOnMarket: []
+          });
+        }
+        const group = groups.get(city);
+        group.prices.push(record.price);
+        if (Number.isFinite(record.latitude)) group.latitudes.push(record.latitude);
+        if (Number.isFinite(record.longitude)) group.longitudes.push(record.longitude);
+        if (Number.isFinite(record.livingArea) && record.livingArea > 0) {
+          group.pricesPerSqft.push(record.price / record.livingArea);
+        }
+        const listDate = parseIsoDate(record.listDate);
+        const contractDate = parseIsoDate(record.contractDate);
+        if (listDate && contractDate) {
+          group.daysOnMarket.push(
+            Math.round((contractDate.getTime() - listDate.getTime()) / 86400000)
+          );
+        }
+      }
+
+      const markets = [...groups.values()].map((group) => ({
+        ...group,
+        medianPrice: median(group.prices),
+        medianLatitude: group.latitudes.length ? median(group.latitudes) : null,
+        medianLongitude: group.longitudes.length ? median(group.longitudes) : null,
+        medianPricePerSqft: group.pricesPerSqft.length ? median(group.pricesPerSqft) : null,
+        medianDaysOnMarket: group.daysOnMarket.length ? median(group.daysOnMarket) : null
+      })).sort((a, b) => a.city.localeCompare(b.city));
+
+      if (markets.length !== 18 || markets.some((market) =>
+        !Number.isFinite(market.medianLatitude) || !Number.isFinite(market.medianLongitude)
+      )) {
+        throw new Error(`Explore expected 18 cities with valid-price coordinates; found ${markets.length}.`);
+      }
+
+      const summaryPrice = document.querySelector("#explore-median-price");
+      const summarySales = document.querySelector("#explore-valid-sales");
+      const summarySqft = document.querySelector("#explore-price-per-sqft");
+      const summaryDays = document.querySelector("#explore-days-on-market");
+      const summaryScope = document.querySelector("#explore-scope");
+      const activeLabel = document.querySelector("#explore-active-market");
+      const resetButton = document.querySelector("#explore-reset");
+      const chartTitle = document.querySelector("#explore-chart-title");
+      const chart = document.querySelector("#explore-chart");
+      const tableBody = document.querySelector("#explore-table-body");
+      const mapElement = document.querySelector("#explore-map");
+      const mapStatus = document.querySelector("#explore-map-status");
+      let activeCity = null;
+      let map = null;
+      const leafletMarkers = new Map();
+      const maxSales = Math.max(...markets.map(({ prices }) => prices.length));
+
+      const valuesFor = (marketList) => ({
+        prices: marketList.flatMap(({ prices }) => prices),
+        pricesPerSqft: marketList.flatMap(({ pricesPerSqft }) => pricesPerSqft),
+        daysOnMarket: marketList.flatMap(({ daysOnMarket }) => daysOnMarket)
+      });
+
+      const renderBreakdown = () => {
+        const visibleMarkets = activeCity
+          ? markets.filter(({ city }) => city === activeCity)
+          : markets;
+        const values = valuesFor(visibleMarkets);
+        const medianPrice = values.prices.length ? median(values.prices) : null;
+        const medianPricePerSqft = values.pricesPerSqft.length ? median(values.pricesPerSqft) : null;
+        const medianDays = values.daysOnMarket.length ? median(values.daysOnMarket) : null;
+
+        summaryPrice.textContent = medianPrice === null ? "N/A" : currency.format(medianPrice);
+        summarySales.textContent = values.prices.length.toLocaleString("en-US");
+        summarySqft.textContent = medianPricePerSqft === null
+          ? "N/A"
+          : `${currencyPerSqft.format(medianPricePerSqft)}/sq. ft.`;
+        summaryDays.textContent = medianDays === null ? "N/A" : `${formatDays(medianDays)} days`;
+        activeLabel.textContent = activeCity ? `Filtered market: ${activeCity}` : "Showing all 18 markets";
+        resetButton.disabled = activeCity === null;
+        summaryScope.textContent = activeCity
+          ? `${activeCity}: valid-price median and count use the inclusive $10,000–$5,000,000 scope. Price per sq. ft. excludes non-positive or missing living area. Days on market uses valid contract_date minus list_date pairs only.`
+          : `All 18 cities: valid-price median and count use the inclusive $10,000–$5,000,000 scope. Price per sq. ft. excludes non-positive or missing living area. Days on market uses valid contract_date minus list_date pairs only.`;
+
+        const sortedMarkets = [...visibleMarkets].sort((a, b) =>
+          b.medianPrice - a.medianPrice || a.city.localeCompare(b.city)
+        );
+        chartTitle.textContent = activeCity
+          ? `Median Sale Price: ${activeCity}`
+          : "Median Sale Price by City";
+        chart.setAttribute("aria-label", activeCity
+          ? `Median sale price breakdown for ${activeCity}`
+          : "Median sale price breakdown for all 18 cities");
+        const width = 960;
+        const left = 210;
+        const right = 155;
+        const top = 14;
+        const rowHeight = 34;
+        const height = top * 2 + sortedMarkets.length * rowHeight + 42;
+        const plotWidth = width - left - right;
+        const axisMax = Math.ceil(Math.max(...sortedMarkets.map(({ medianPrice }) => medianPrice)) / 100000) * 100000;
+        const x = (price) => left + price / axisMax * plotWidth;
+        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        chart.replaceChildren();
+
+        for (let step = 0; step <= 5; step += 1) {
+          const value = axisMax * step / 5;
+          const gridX = x(value);
+          chart.append(
+            svgNode("line", {
+              x1: gridX,
+              y1: top,
+              x2: gridX,
+              y2: top + sortedMarkets.length * rowHeight,
+              class: "grid-line"
+            }),
+            svgNode("text", {
+              x: gridX,
+              y: top + sortedMarkets.length * rowHeight + 20,
+              "text-anchor": "middle",
+              class: "chart-label"
+            }, compactCurrency(value))
+          );
+        }
+
+        tableBody.replaceChildren();
+        sortedMarkets.forEach((market, index) => {
+          const y = top + index * rowHeight;
+          const barEnd = x(market.medianPrice);
+          const bar = svgNode("rect", {
+            x: left,
+            y: y + 4,
+            width: Math.max(1, barEnd - left),
+            height: 23,
+            rx: 4,
+            class: activeCity ? "explore-bar explore-bar-selected" : "explore-bar",
+            "aria-label": `${market.city}: median sale price ${currency.format(market.medianPrice)}, ${market.prices.length.toLocaleString("en-US")} valid-price sales`
+          });
+          bar.append(svgNode("title", {},
+            `${market.city}: ${currency.format(market.medianPrice)}; ${market.prices.length.toLocaleString("en-US")} valid-price sales`));
+          chart.append(
+            svgNode("text", {
+              x: left - 10,
+              y: y + 20,
+              "text-anchor": "end",
+              class: "chart-label"
+            }, market.city),
+            bar,
+            svgNode("text", {
+              x: Math.min(barEnd + 8, width - 8),
+              y: y + 20,
+              "text-anchor": "start",
+              class: "chart-label"
+            }, `${currency.format(market.medianPrice)} (n=${market.prices.length.toLocaleString("en-US")})`)
+          );
+
+          const row = document.createElement("tr");
+          if (activeCity === market.city) row.className = "is-selected";
+          const cells = [
+            market.city,
+            currency.format(market.medianPrice),
+            market.prices.length.toLocaleString("en-US"),
+            market.medianPricePerSqft === null
+              ? "N/A"
+              : `${currencyPerSqft.format(market.medianPricePerSqft)}/sq. ft.`,
+            market.medianDaysOnMarket === null
+              ? "N/A"
+              : `${formatDays(market.medianDaysOnMarket)} days`
+          ];
+          for (const value of cells) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          }
+          tableBody.append(row);
+        });
+
+        for (const [city, marker] of leafletMarkers) {
+          const selected = city === activeCity;
+          marker.setStyle({
+            color: selected ? "#b95f33" : "#13294b",
+            fillColor: selected ? "#b95f33" : "#13294b",
+            weight: selected ? 4 : 2,
+            fillOpacity: selected ? 0.95 : 0.78
+          });
+          marker.getElement()?.setAttribute("aria-pressed", String(selected));
+          marker.setRadius(5 + Math.sqrt(
+            markets.find(({ city: name }) => name === city).prices.length / maxSales
+          ) * 5);
+        }
+        if (fallbackSvg) renderFallbackMarkers();
+      };
+
+      const selectCity = (city) => {
+        activeCity = activeCity === city ? null : city;
+        renderBreakdown();
+      };
+
+      resetButton.addEventListener("click", () => {
+        activeCity = null;
+        renderBreakdown();
+      });
+
+      let fallbackSvg = null;
+      const renderFallbackMarkers = () => {
+        if (!fallbackSvg) return;
+        fallbackSvg.replaceChildren();
+        const width = 900;
+        const height = 440;
+        const padding = 44;
+        const minLongitude = Math.min(...markets.map(({ medianLongitude }) => medianLongitude));
+        const maxLongitude = Math.max(...markets.map(({ medianLongitude }) => medianLongitude));
+        const minLatitude = Math.min(...markets.map(({ medianLatitude }) => medianLatitude));
+        const maxLatitude = Math.max(...markets.map(({ medianLatitude }) => medianLatitude));
+        const projectX = (longitude) =>
+          padding + (longitude - minLongitude) / (maxLongitude - minLongitude) * (width - padding * 2);
+        const projectY = (latitude) =>
+          padding + (maxLatitude - latitude) / (maxLatitude - minLatitude) * (height - padding * 2);
+        fallbackSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        fallbackSvg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+        for (const [index, market] of markets.entries()) {
+          const x = projectX(market.medianLongitude);
+          const y = projectY(market.medianLatitude);
+          const circle = svgNode("circle", {
+            cx: x,
+            cy: y,
+            r: 5 + Math.sqrt(market.prices.length / maxSales) * 5,
+            class: activeCity === market.city ? "is-active" : "",
+            tabindex: "0",
+            role: "button",
+            "aria-label": `${market.city}, median sale price ${currency.format(market.medianPrice)}, ${market.prices.length.toLocaleString("en-US")} valid-price sales`,
+            "aria-pressed": String(activeCity === market.city)
+          });
+          circle.append(svgNode("title", {},
+            `${market.city} · Median sale price ${currency.format(market.medianPrice)} · Valid-price sales ${market.prices.length.toLocaleString("en-US")}`));
+          circle.addEventListener("click", () => selectCity(market.city));
+          circle.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectCity(market.city);
+            }
+          });
+          fallbackSvg.append(circle, svgNode("text", {
+            x: x + (index % 2 ? 9 : -9),
+            y: y + (index % 2 ? 15 : -9),
+            "text-anchor": index % 2 ? "start" : "end"
+          }, market.city.split(",")[0]));
+        }
+      };
+
+      if (window.L) {
+        map = window.L.map(mapElement, {
+          scrollWheelZoom: false,
+          minZoom: 3,
+          maxZoom: 12
+        });
+        const lightTiles = window.L.tileLayer(
+          "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+          { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>', subdomains: "abcd", maxZoom: 20 }
+        );
+        const darkTiles = window.L.tileLayer(
+          "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+          { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>', subdomains: "abcd", maxZoom: 20 }
+        );
+        let currentTiles = null;
+        const updateBasemap = () => {
+          const darkTheme = document.documentElement.dataset.theme === "dark"
+            || document.body.dataset.theme === "dark"
+            || document.documentElement.classList.contains("dark")
+            || document.body.classList.contains("dark");
+          const nextTiles = darkTheme ? darkTiles : lightTiles;
+          if (currentTiles === nextTiles) return;
+          if (currentTiles) map.removeLayer(currentTiles);
+          currentTiles = nextTiles;
+          currentTiles.on("tileerror", () => {
+            mapStatus.textContent = "Basemap tiles unavailable; interactive city markers remain available.";
+          });
+          currentTiles.addTo(map);
+          mapStatus.textContent = "Select a city marker to filter Explore.";
+        };
+        updateBasemap();
+        new MutationObserver(updateBasemap).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme", "class"]
+        });
+        new MutationObserver(updateBasemap).observe(document.body, {
+          attributes: true,
+          attributeFilter: ["data-theme", "class"]
+        });
+
+        for (const market of markets) {
+          const tooltip = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = market.city;
+          tooltip.append(name, document.createElement("br"));
+          tooltip.append(
+            document.createTextNode(`Median Sale Price: ${currency.format(market.medianPrice)}`),
+            document.createElement("br"),
+            document.createTextNode(`Valid-Price Sales: ${market.prices.length.toLocaleString("en-US")}`)
+          );
+          const radius = 5 + Math.sqrt(market.prices.length / maxSales) * 5;
+          const marker = window.L.circleMarker(
+            [market.medianLatitude, market.medianLongitude],
+            {
+              radius,
+              color: "#13294b",
+              weight: 2,
+              fillColor: "#13294b",
+              fillOpacity: 0.78
+            }
+          ).bindTooltip(tooltip, { direction: "top", opacity: 1 });
+          marker.on("add", () => {
+            const element = marker.getElement();
+            if (!element) return;
+            element.setAttribute("tabindex", "0");
+            element.setAttribute("role", "button");
+            element.setAttribute("aria-pressed", String(activeCity === market.city));
+            element.setAttribute("aria-label",
+              `${market.city}, median sale price ${currency.format(market.medianPrice)}, ${market.prices.length.toLocaleString("en-US")} valid-price sales`);
+            element.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectCity(market.city);
+              }
+            });
+          });
+          marker.on("click", () => selectCity(market.city));
+          marker.addTo(map);
+          leafletMarkers.set(market.city, marker);
+        }
+        map.fitBounds(markets.map(({ medianLatitude, medianLongitude }) =>
+          [medianLatitude, medianLongitude]
+        ), { padding: [24, 24], maxZoom: 5 });
+        mapStatus.textContent = "Select a city marker to filter Explore.";
+      } else {
+        fallbackSvg = svgNode("svg", {
+          class: "explore-map-fallback",
+          role: "group",
+          "aria-label": "Fallback interactive map of college-town markets"
+        });
+        mapElement.replaceChildren(fallbackSvg);
+        mapStatus.textContent = "Basemap unavailable; interactive city markers remain available.";
+        renderFallbackMarkers();
+      }
+
+      renderBreakdown();
     }
 
     function renderQ1(validRecords) {
@@ -3440,6 +4032,9 @@
         const priceIndex = headers.indexOf("sale_price");
         const campusIndex = headers.indexOf("university");
         const taxIndex = headers.indexOf("tax_annual_amount");
+        const latitudeIndex = headers.indexOf("latitude");
+        const longitudeIndex = headers.indexOf("longitude");
+        const livingAreaIndex = headers.indexOf("living_area_sqft");
         const saleDateIndex = headers.indexOf("sale_date");
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
@@ -3454,6 +4049,20 @@
           saleDate: row[saleDateIndex],
           listDate: row[listDateIndex],
           contractDate: row[contractDateIndex],
+          latitude: (() => {
+            const value = row[latitudeIndex].trim();
+            return value ? Number(value) : null;
+          })(),
+          longitude: (() => {
+            const value = row[longitudeIndex].trim();
+            return value ? Number(value) : null;
+          })(),
+          livingArea: (() => {
+            const value = row[livingAreaIndex].trim();
+            if (!value) return null;
+            const numeric = Number(value);
+            return Number.isFinite(numeric) ? numeric : null;
+          })(),
           bedrooms: (() => {
             const value = row[bedroomsIndex].trim();
             if (!value) return null;
@@ -3489,6 +4098,13 @@
         renderQ8(records);
         renderQ9(records);
         renderQ10(validPriceScope);
+        try {
+          renderExplore(validPriceScope);
+        } catch (error) {
+          document.querySelector("#explore-scope").textContent = "The market explorer could not be rendered.";
+          document.querySelector("#explore-map-status").textContent = "The market map is unavailable.";
+          console.error(error);
+        }
       } catch (error) {
         document.querySelector("#q1-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q2-answer").textContent = "The sale data could not be loaded.";
@@ -3500,6 +4116,12 @@
         document.querySelector("#q8-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q9-answer").textContent = "The sale data could not be loaded.";
         document.querySelector("#q10-answer").textContent = "The sale data could not be loaded.";
+        document.querySelector("#explore-scope").textContent = "The sale data could not be loaded.";
+        document.querySelector("#explore-map-status").textContent = "The market map is unavailable.";
+        document.querySelector("#explore-median-price").textContent = "Unavailable";
+        document.querySelector("#explore-valid-sales").textContent = "Unavailable";
+        document.querySelector("#explore-price-per-sqft").textContent = "Unavailable";
+        document.querySelector("#explore-days-on-market").textContent = "Unavailable";
         document.querySelector("#stat-total-sales").textContent = "Unavailable";
         document.querySelector("#stat-valid-caption").textContent = "Could not load dataset summary.";
         document.querySelector("#stat-cities").textContent = "Unavailable";
