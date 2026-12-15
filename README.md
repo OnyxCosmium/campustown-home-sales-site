@@ -44,18 +44,16 @@ estimated values.
 
 Each source row is identified by `listing_id`, not `address_street`. Street addresses are not
 unique, so the site does not deduplicate by address and does not collapse repeated addresses.
-The current site does not calculate Days on Market, but if that metric is added it must be
-`contract_date - list_date`; rows missing either date must be excluded from that calculation,
-not treated as zero. We do not rely on `home_type`, which the data description documents as
-unreliable.
+The Explore section calculates Days on Market as `contract_date - list_date`; rows missing either
+valid date are excluded, not treated as zero. Q1 through Q6 remain static full-dataset results and
+are not affected by the Explore map filter. We do not rely on `home_type`, which the data
+description documents as unreliable.
 
-The current site does not use `living_area_sqft`, `lot_size_sqft`, `baths`, `tax_annual_amount`,
-or `tax_assessed_value`, so it does not filter rows for missing dates, zero living area, extreme
-lot sizes, impossible bathroom counts, or impossible tax values. In particular, the 127 rows
-with zero living area are not used in a price-per-square-foot calculation, and the documented
-extreme lot, bathroom, and tax values do not affect the displayed medians. If those fields are
-used in a future metric, the impossible values must be excluded rather than silently treated as
-valid or zero.
+Explore calculates median price per square foot from each valid-price sale's ratio of
+`sale_price / living_area_sqft`, excluding missing or non-positive living areas (including the
+documented zero-area rows). `lot_size_sqft`, `baths`, `tax_annual_amount`, and
+`tax_assessed_value` are not used by this metric; the documented extreme lot, bathroom, and tax
+values do not affect it.
 
 ## Tools we used
 
