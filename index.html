@@ -344,6 +344,29 @@
       outline: none;
     }
 
+    .explore-copy-link {
+      min-height: 2.4rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      color: var(--ink);
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font: 600 0.82rem var(--font-body);
+    }
+
+    .explore-copy-link:hover,
+    .explore-copy-link:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    .explore-copy-status {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
     .explore-map-wrap {
       position: relative;
       overflow: hidden;
@@ -1642,6 +1665,8 @@
       <div class="explore-filter-row">
         <span class="explore-active" id="explore-active-market" aria-live="polite">Showing all 18 markets</span>
         <button class="explore-reset" id="explore-reset" type="button">Reset / Show All Markets</button>
+        <button class="explore-copy-link" id="explore-copy-link" type="button">Copy Filtered Link</button>
+        <span class="explore-copy-status" id="explore-copy-status" aria-live="polite"></span>
       </div>
       <div class="explore-map-wrap">
         <div id="explore-map" role="region" aria-label="Interactive map of all 18 college-town markets"></div>
@@ -2102,16 +2127,48 @@
       const summaryScope = document.querySelector("#explore-scope");
       const activeLabel = document.querySelector("#explore-active-market");
       const resetButton = document.querySelector("#explore-reset");
+      const copyLinkButton = document.querySelector("#explore-copy-link");
+      const copyStatus = document.querySelector("#explore-copy-status");
       const basementFilter = document.querySelector("#explore-basement");
       const chartTitle = document.querySelector("#explore-chart-title");
       const chart = document.querySelector("#explore-chart");
       const tableBody = document.querySelector("#explore-table-body");
       const mapElement = document.querySelector("#explore-map");
       const mapStatus = document.querySelector("#explore-map-status");
-      let activeCity = null;
+      const query = new URLSearchParams(window.location.search);
+      const requestedCity = query.getAll("city");
+      const requestedBasement = query.getAll("basement");
+      let activeCity = requestedCity.length === 1
+        && markets.some(({ city }) => city === requestedCity[0])
+        ? requestedCity[0]
+        : null;
+      const basementValue = requestedBasement.length === 1
+        ? requestedBasement[0].toLowerCase()
+        : "";
+      basementFilter.value = ["any", "yes", "no", "unknown"].includes(basementValue)
+        ? basementValue
+        : "any";
       let map = null;
       const leafletMarkers = new Map();
       const maxSales = Math.max(...markets.map(({ prices }) => prices.length));
+
+      const syncExploreUrl = () => {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("city");
+        url.searchParams.delete("basement");
+        if (activeCity !== null) url.searchParams.set("city", activeCity);
+        if (basementFilter.value !== "any") {
+          url.searchParams.set(
+            "basement",
+            `${basementFilter.value[0].toUpperCase()}${basementFilter.value.slice(1)}`
+          );
+        }
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`
+        );
+      };
 
       const valuesFor = (marketList) => ({
         prices: marketList.flatMap(({ prices }) => prices),
@@ -2120,6 +2177,7 @@
       });
 
       const renderBreakdown = () => {
+        syncExploreUrl();
         const selectedFeature = basementFilter.value;
         const marketScopeRecords = validRecords.filter((record) =>
           activeCity === null || `${record.city}, ${record.state}` === activeCity
@@ -2317,6 +2375,17 @@
         renderBreakdown();
       });
       basementFilter.addEventListener("change", renderBreakdown);
+      copyLinkButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          copyStatus.textContent = "Link copied!";
+        } catch {
+          copyStatus.textContent = "Could not copy link. Check browser permissions.";
+        }
+        window.setTimeout(() => {
+          copyStatus.textContent = "";
+        }, 2000);
+      });
 
       let fallbackSvg = null;
       const renderFallbackMarkers = () => {
